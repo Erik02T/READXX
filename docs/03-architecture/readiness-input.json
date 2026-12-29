@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "project": "Manga Translator MVP",
+  "scope": "Fase 03 — Arquitetura",
+  "baseline": "docs/02-requirements/ (SRS, AC, RTM v0.1 Draft; gate CONDITIONAL GO)",
+  "criteria": [
+    {"id": "G01", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/ARCHITECTURE.md#1"], "reason": "Contexto, fronteiras e evidências claramente definidos"},
+    {"id": "G02", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/02-requirements/SRS.md#3", "docs/03-architecture/TRACEABILITY.md"], "reason": "FR-001..015, NFR, BR, DR, IR, SEC, CST canônicos e rastreados"},
+    {"id": "G03", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/02-requirements/SRS.md#3.7", "docs/03-architecture/ARCHITECTURE.md#1"], "reason": "CST-001..005 documentados"},
+    {"id": "G04", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/02-requirements/SRS.md#5", "docs/03-architecture/TRACEABILITY.md#OBJ-p"], "reason": "Objetivos mapeados a requisitos"},
+    {"id": "G05", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/ALTERNATIVES.md"], "reason": "Alternativas comparadas com justificativa"},
+    {"id": "G06", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/ARCHITECTURE.md#4"], "reason": "NFR-MAINT-001 definido como plugável"},
+    {"id": "G07", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/TECHNOLOGY.md"], "reason": "Stack viável (MV3, Opera, React/TS/Vite)"},
+    {"id": "G08", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/COMPONENTS.md"], "reason": "M01..07 com responsabilidades definidas"},
+    {"id": "G09", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/COMPONENTS.md", "docs/03-architecture/APIS.md"], "reason": "Dependências e comunicações documentadas"},
+    {"id": "G10", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/02-requirements/SRS.md#3.3"], "reason": "BR-001..005 representados nos componentes"},
+    {"id": "G11", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/COMPONENTS.md#DR"], "reason": "Modelo de dados simples (Config, Blob efêmero)"},
+    {"id": "G12", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/COMPONENTS.md#Dados"], "reason": "Integridade garantida por chrome.storage"},
+    {"id": "G13", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/APIS.md"], "reason": "Contratos IR-001, IR-002, IR-003 definidos"},
+    {"id": "G14", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/SECURITY.md"], "reason": "Fronteiras e controles de segurança mapeados"},
+    {"id": "G15", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/SECURITY.md"], "reason": "THR-01..05 tratados com controles específicos"},
+    {"id": "G16", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/INFRA_AND_OPERATIONAL.md"], "reason": "Infra viável (dev/prod, zero backend)"},
+    {"id": "G17", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/TECHNOLOGY.md#Custos"], "reason": "Custos limítados e documentados"},
+    {"id": "G18", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/INFRA_AND_OPERATIONAL.md"], "reason": "NFR-PERF-001/002 considerados"},
+    {"id": "G19", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/INFRA_AND_OPERATIONAL.md"], "reason": "Falhas e recuperação especificadas"},
+    {"id": "G20", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/INFRA_AND_OPERATIONAL.md"], "reason": "Observabilidade definida (console, logs sanitizados)"},
+    {"id": "G21", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/04-implementation/DEVELOPMENT_PLAN.md#8"], "reason": "Testabilidade considerada (unitário, integração, E2E)"},
+    {"id": "G22", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/adr/*.md"], "reason": "6 ADRs significativos registrados"},
+    {"id": "G23", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/diagrams/ (criar se necessário)"], "reason": "Diagramas citados (contexto, módulos, sequência, estados)"},
+    {"id": "G24", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/TRACEABILITY.md"], "reason": "Rastreabilidade preservada bidirecionalmente"},
+    {"id": "G25", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/ARCHITECTURE_RISK_REGISTER.md"], "reason": "Riscos avaliados e classificados"},
+    {"id": "G26", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/ARCHITECTURE_RISK_REGISTER.md"], "reason": "TD-01, TD-02 registrados"},
+    {"id": "G27", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/INFRA_AND_OPERATIONAL.md"], "reason": "Evolução documentada (substituição OCR, múltiplos endpoints)"},
+    {"id": "G28", "required": true, "blocking": true, "status": "pending", "evidence": [], "reason": "Incertezas críticas não resolvidas: DEC-03, HYP-01, CER", "pending": "Resolver em PoC 0.2 (OCR) e PoC 0.3 (FreeLLMAPI)", "owner": "eriks", "closure_criteria": "Evidência de PoC MLS-01 (screenshots + logs + transcrições)"},
+    {"id": "G29", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/HANDOFF.md"], "reason": "Escopo implementável definido com fronteiras claras"},
+    {"id": "G30", "required": true, "blocking": true, "status": "passed", "evidence": ["docs/03-architecture/HANDOFF.md"], "reason": "Handoff preparado com contrato completo"}
+  ],
+  "risks": [
+    {"id": "RSK-01", "severity": "high", "status": "open", "blocking": false, "reason": "OCR vertical não funciona no navegador; mitigado por PoC 0.2 + BR-002", "evidence": ["docs/04-implementation/RISK_REGISTER.md#RSK-01"]},
+    {"id": "RSK-02", "severity": "high", "status": "open", "blocking": false, "reason": "Bloqueio Opera→localhost; mitigado por ADR-004 + PoC 0.3", "evidence": ["docs/04-implementation/RISK_REGISTER.md#RSK-02"]},
+    {"id": "RSK-03", "severity": "medium", "status": "open", "blocking": true, "reason": "Cota FreeLLMAPI não garantida; FR-015 trata falha", "evidence": ["docs/04-implementation/RISK_REGISTER.md#RSK-03"]},
+    {"id": "RSK-04", "severity": "medium", "status": "open", "blocking": true, "reason": "Opera pode não suportar APIs MV3 usadas; validado em F01", "evidence": ["docs/04-implementation/RISK_REGISTER.md#RSK-04"]}
+  ],
+  "upstream_gates": [
+    {"phase": "Fase 02", "result": "CONDITIONAL GO", "unresolved_blockers": false, "conditions": [{"id": "C1", "action": "Executar PoC 0.2: homologar OCR JP h+v", "owner": "eriks", "closure_criteria": "Screenshots + transcrições de referência"}, {"id": "C2", "action": "Executar PoC 0.3: validar contrato FreeLLMAPI + localhost", "owner": "eriks", "closure_criteria": "POST /chat/completions funciona no Opera"}, {"id": "C3", "action": "Aprovar meta NFR-PERF-002 (CER ≤ 15%)", "owner": "eriks", "closure_criteria": "Registro do limite com fundamento"}], "reason": "Requisitos especificados, PoC pendente"}
+  ]
+}

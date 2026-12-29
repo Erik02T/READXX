@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Manga Translator",
+  "version": "0.1.0",
+  "description": "Capture manga regions, OCR Japanese text, translate via FreeLLMAPI - all local",
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "http://localhost:3001/*"
+  ],
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Manga Translator"
+  },
+
+  "background": {
+    "service_worker": "background/sw.ts",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/index.ts"],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://localhost:3001; default-src 'self'; frame-ancestors 'none'"
+  },
+
+  "icons": {
+    "16": "/icons/icon.svg",
+    "48": "/icons/icon.svg",
+    "128": "/icons/icon.svg"
+  }
+}

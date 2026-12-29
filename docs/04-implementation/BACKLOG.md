@@ -1,0 +1,70 @@
+# Backlog canônico — Manga Translator MVP (PLN-01)
+
+| Metadado | Valor |
+| --- | --- |
+| Versão / status | v0.1 — Draft |
+| Data | 2026-12-28 |
+| Fonte canônica | Este arquivo + DEVELOPMENT_PLAN.md (índice) |
+| IDs de requisitos | SRS §3 (FR/NFR/BR/DR/IR/SEC/CST); AC em ACCEPTANCE_CRITERIA.md |
+
+---
+
+## Epics
+
+| Epic | Objetivo | Features/TSK | Marco |
+| --- | --- | --- | --- |
+| E01 — Foundation | Validar hipóteses e preparar base instalável | TSK-001..007 | MLS-01/02 |
+| E02 — Seleção & Captura | Região → Blob correto | TSK-008..010 | MLS-03 |
+| E03 — Motor OCR | OCR JP local homologado | TSK-011..015 | MLS-04 |
+| E04 — Tradução | FreeLLMAPI funcional com falhas | TSK-016..021 | MLS-05 |
+| E05 — Interface Resultados | Exibição + edição + cópia | TSK-022..024 | MLS-06 |
+| E06 — Config & Segurança | Persistência + proteção de credencial | TSK-025..027 | MLS-06 |
+| E07 — QA & Entrega | Homologação integral + pacote | TSK-028..032 | MLS-07 |
+
+---
+
+## Tarefas
+
+| ID | Tipo | Objetivo | FR/NFR/BR/SEC | AC | Parent (Epic) | Prioridade | Estimativa | Estágio | Bloqueado por | Dependências | Responsável | Evidência |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TSK-001 | Spike | Capturar região no Opera → imagem recortada correta (zoom) | FR-003/004 | AC-03/04 | E01 | Must | 1–2h | Backlog | — | Nenhuma | eriks | Screenshot + coordenadas |
+| TSK-002 | Spike | OCR JP horizontal e vertical em navegador local | FR-005/006; NFR-PERF-001/002; BR-002 | AC-05/06 | E01 | Must | 1–3h | Backlog | TSK-001 (imagem de teste) | TSK-001 | eriks | Texto reconhecido + CER preliminar |
+| TSK-003 | Spike | Texto reconhecido → FreeLLMAPI → tradução real | FR-009; IR-001; BR-001/005; HYP-01 | AC-09 | E01 | Must | 1–2h | Backlog | TSK-002 (texto de entrada) | TSK-002 | eriks | Saída traduzida + log de requisição |
+| TSK-004 | Infrastructure | Criar repositório novo; copiar frontend READXX; remover backend; manter MIT | CST-001/002; DEC-01/02; BR-004 | AC-01 (implícito) | E01 | Must | 1h | Backlog | TSK-001/002/003 (gate PoC) | TSK-003 | eriks | Repositório funcional (npm run dev) |
+| TSK-005 | Infrastructure | Adaptar manifest: CSP connect-src localhost:3001 + host_permissions | SEC-004; NFR-COMPAT-001; DEC-04 | AC-01 | E01 | Must | 0.5–1h | Backlog | TSK-004 | TSK-004 | eriks | Extensão carrega com permissões corretas |
+| TSK-006 | Testing | Validar extensão carrega e ativa no Opera real | FR-001; NFR-COMPAT-001; RSK-04 | AC-01/02 | E01 | Must | 0.5h | Backlog | TSK-005 | TSK-005 | eriks | Console limpo + popup visível |
+| TSK-007 | Research | Documentar conjunto de homologação OCR (≥20 imgs, 4 categorias) + transcrições de referência | NFR-PERF-002; BR-002 | AC-05/06/07 | E01 | Must | 2–4h | Backlog | TSK-002 (valida viabilidade) | TSK-002 | eriks | Arquivo/diretório com imagens + planilha de referência |
+| TSK-008 | Feature | Overlay de seleção retangular com suporte a zoom (DEC-04) | FR-002/003; NFR-COMPAT-001 | AC-03 | E02 | Must | 3–5h | Backlog | TSK-006 + DEC-04 (injeção) | TSK-006, DEC-04 | eriks | Overlay ativo + coordenadas logadas |
+| TSK-009 | Feature | Captura captureVisibleTab + recorte em Blob | FR-004; BR-001 | AC-04 | E02 | Must | 2–3h | Backlog | TSK-008 | TSK-008 | eriks | Blob = área visual (zoom 100/150) |
+| TSK-010 | Feature | Cancelamento + validação de seleção (rejeição vazia → IDLE) | FR-003; NFR-REL-001; máquina de estados §4.1 | AC-16 | E02 | Must | 1h | Backlog | TSK-009 | TSK-009 | eriks | Sem estado órfão após cancelamento |
+| TSK-011 | Feature | Integrar mecanismo OCR escolhido (DEC-03) com modelos JP | FR-005; NFR-MAINT-001; DEC-03 | AC-05/07 | E03 | Must | 4–8h | Backlog | TSK-004 + DEC-03 (mecanismo) | TSK-004, DEC-03 | eriks | OCR executa em imagem recortada |
+| TSK-012 | Feature | Suporte a texto vertical japonês | FR-006; RSK-01 | AC-06 | E03 | Must | 2–4h | Backlog | TSK-011 | TSK-011 | eriks | Texto vertical reconhecido |
+| TSK-013 | Feature | Execução OCR em Web Worker (não bloquear UI) | NFR-PERF-001; NFR-MAINT-001 | AC-05 (perf) | E03 | Must | 2–3h | Backlog | TSK-011 | TSK-011 | eriks | UI responsiva durante OCR |
+| TSK-014 | Feature | Normalização de saída OCR + tratamento de erros | FR-005; NFR-REL-001 | AC-07 | E03 | Must | 1–2h | Backlog | TSK-012 | TSK-012 | eriks | Kanji/furigana utilizável p/ edição |
+| TSK-015 | Testing | Homologar OCR no conjunto de ≥20 imagens (CER ≤ meta aprovada) | NFR-PERF-002; BR-002 | AC-05/06/07 | E03 | Must | 2h | Backlog | TSK-007 + TSK-014 + C3 (meta aprovada) | TSK-007, TSK-014, C3 | eriks | Relatório CER (referência vs. reconhecimento) |
+| TSK-016 | Feature | FreeLLMAPIClient (OpenAI-compatible) em contexto privilegiado | FR-009; IR-001; SEC-001/005; BR-001 | AC-09 | E04 | Must | 3–5h | Backlog | TSK-003 (contrato validado) + TSK-005 (CSP) | TSK-003, TSK-005 | eriks | POST /chat/completions funciona |
+| TSK-017 | Feature | Descoberta de modelos via /models + seleção na UI | FR-014; BR-003 | AC-14 | E04 | Must | 1–2h | Backlog | TSK-016 | TSK-016 | eriks | Lista de modelos exibida |
+| TSK-018 | Feature | Prompts de tradução PT-BR e EN (parametrizados, validados) | FR-010; BR-005 | AC-09/10 | E04 | Must | 1–2h | Backlog | TSK-016 | TSK-016 | eriks | Tradução coerente nos 2 idiomas |
+| TSK-019 | Feature | Idiomas de destino configuráveis (seleção livre) | FR-011; RSK-03 | AC-11 | E04 | Should | 1h | Backlog | TSK-018 | TSK-018 | eriks | Seleção → saída no idioma |
+| TSK-020 | Feature | Tratamento de falhas: API down, chave inválida, modelo ausente | FR-015; SEC-001 | AC-12/13/14 | E04 | Must | 2–3h | Backlog | TSK-016 | TSK-016 | eriks | Mensagens claras; sem vazar credencial |
+| TSK-021 | Feature | Validação do prompt: sem interpolação insegura de conteúdo | BR-005; SEC-003 | AC-09 | E04 | Must | 0.5h | Backlog | TSK-018 | TSK-018 | eriks | Inspeção estática do prompt |
+| TSK-022 | Feature | Exibir texto original e tradução em painel flutuante | FR-007/012 | AC-08/09 | E05 | Must | 3–4h | Backlog | TSK-011 (texto) + TSK-016 (tradução) | TSK-011, TSK-016 | eriks | Painel visível com original + tradução |
+| TSK-023 | Feature | Edição do texto reconhecido (preservar alteração até tradução) | FR-008 | AC-08 | E05 | Must | 1–2h | Backlog | TSK-022 | TSK-022 | eriks | Valor editado enviado à API |
+| TSK-024 | Feature | Botão copiar original e copiar traduzido | FR-013 | AC-17 | E05 | Must | 0.5–1h | Backlog | TSK-022 | TSK-022 | eriks | Texto na área de transferência confere |
+| TSK-025 | Feature | Persistir configurações em chrome.storage.local (endpoint, chave, modelo, idioma, preferências OCR) | DR-001; IR-003; FR-014 | AC-15 | E06 | Must | 2–3h | Backlog | TSK-016 | TSK-016 | eriks | Valores restaurados após reinício |
+| TSK-026 | Security | Restringir acesso à chave ao contexto privilegiado (SW/página); nunca no content script | SEC-001; NFR-SEC-001; CST-005 | AC-13 | E06 | Must | 1–2h | Backlog | TSK-016 + TSK-025 | TSK-016, TSK-025 | eriks | Inspeção: chave ausente em content script |
+| TSK-027 | Security | Auditoria de permissões manifest + CSP (menor privilégio, sem all_urls) | SEC-002/003/004 | AC-13 | E06 | Must | 1h | Backlog | TSK-005 | TSK-005 | eriks | Manifest sem permissões supérfluas |
+| TSK-028 | Testing | Executar todos AC-01..17 no Opera com evidência | Todos FR; NFR-REL-001 | AC-01..17 | E07 | Must | 3–4h | Backlog | Todos Must de E02–E06 | Múltiplo | eriks | Roteiro QA01–17 + screenshots |
+| TSK-029 | Testing | 10 ciclos consecutivos completos sem falha | NFR-REL-001 | — | E07 | Should | 1h | Backlog | TSK-028 | TSK-028 | eriks | Log de 10 execuções |
+| TSK-030 | Testing | Benchmark OCR (tempo por imagem, não bloqueia UI) | NFR-PERF-001 | AC-05 | E07 | Must | 1h | Backlog | TSK-013 | TSK-013 | eriks | Relatório de tempo |
+| TSK-031 | Security | Auditoria de segurança completa (inspeção + demonstração) | SEC-001..005; NFR-SEC-001 | AC-13 | E07 | Must | 1–2h | Backlog | TSK-026, TSK-027 | TSK-026, TSK-027 | eriks | Relatório de auditoria |
+| TSK-032 | Documentation | Empacotar extensão + documentação de instalação | DoD (SRS §5.2) | AC-01 | E07 | Must | 1–2h | Backlog | TSK-028 | TSK-028 | eriks | ZIP + README de instalação |
+
+---
+
+## Refinement e cobertura
+
+- **Cobertura:** Todos os FR-001..015 mapeados a ≥1 TSK. NFR/SEC/BR cobertos.
+- **Lacunas registradas:** Acessibilidade (fora do incremento, ausência justificada em AC §cobertura). FR-011 (Should) depende de RSK-03 (suporte do modelo).
+- **Duplicidades:** Nenhuma detectada. TSK-021 é validação de prompt (parte de TSK-018, mas separada por foco de segurança).
+- **Folha vs. agrupador:** Epics são agregadores (não somam esforço); TSK são folhas.

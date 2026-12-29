@@ -1,0 +1,21 @@
+% DIA-04 — Máquina de estados do fluxo (SRS §4.1, fonte canônica)
+stateDiagram-v2
+  [*] --> IDLE
+  IDLE --> SELECTING: ativar seleção (FR-002)
+  SELECTING --> CAPTURING: confirmar região (FR-003/004)
+  SELECTING --> CANCELLED: cancelar (AC-16)
+  CAPTURING --> PROCESSING_IMAGE: Blob válido
+  CAPTURING --> ERROR: captura falhou / região vazia
+  PROCESSING_IMAGE --> INITIALIZING_OCR: OCR não carregado
+  PROCESSING_IMAGE --> RECOGNIZING: OCR pronto
+  INITIALIZING_OCR --> RECOGNIZING: modelo carregado
+  INITIALIZING_OCR --> ERROR: falha de inicialização
+  RECOGNIZING --> OCR_COMPLETED: texto reconhecido (FR-005/006)
+  RECOGNIZING --> ERROR: falha de OCR
+  OCR_COMPLETED --> TRANSLATING: solicitar tradução (FR-009)
+  OCR_COMPLETED --> IDLE: descartar
+  TRANSLATING --> TRANSLATION_COMPLETED: resposta recebida
+  TRANSLATING --> ERROR: timeout / API / chave (AC-12..14)
+  CANCELLED --> IDLE: estado limpo
+  TRANSLATION_COMPLETED --> IDLE
+  ERROR --> IDLE: reinício (usuário)

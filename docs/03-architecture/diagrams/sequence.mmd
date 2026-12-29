@@ -1,0 +1,27 @@
+% DIA-03 — Sequência do fluxo principal (estados de SRS §4.1)
+sequenceDiagram
+  participant U as Usuário
+  participant P as Popup (M01/M06)
+  participant C as Content (M02)
+  participant S as Service Worker (M01)
+  participant O as M04 (Web Worker OCR)
+  participant T as M05 (FreeLLMAPIClient)
+  participant F as FreeLLMAPI
+
+  U->>P: Clique no ícone (FR-001)
+  U->>P: Ativar modo seleção (FR-002)
+  P->>C: START_SELECTION
+  U->>C: Desenhar retângulo + zoom (FR-003)
+  C->>S: CAPTURE_REGION {x,y,w,h,scale}
+  S->>S: captureVisibleTab + recorte → Blob (FR-004)
+  S->>O: OCR_IMAGE (Blob, sem rede)
+  O-->>S: OCR_RESULT (texto, FR-005/006)
+  S->>P: Exibir texto original (FR-007)
+  U->>P: Editar texto (FR-008)
+  P->>S: TRANSLATE_TEXT {text, lang}
+  S->>T: translate()
+  T->>F: POST /chat/completions (IR-001)
+  F-->>T: tradução
+  T-->>S: TRANSLATION_RESULT
+  S->>P: Exibir tradução + cópia (FR-012/013)
+  Note over P,S: Cancelamento em qualquer etapa → CANCELLED → IDLE (AC-16)
