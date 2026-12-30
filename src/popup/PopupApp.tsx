@@ -1,24 +1,103 @@
 import { useState, useEffect } from 'react';
+import type { StartSelectionResponse } from '../shared/messages';
+import type { FlowStatusRecord } from '../shared/types';
 
 export default function PopupApp() {
   const [status, setStatus] = useState('Ready');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
 
   useEffect(() => {
-    chrome.storage.local.get('lastCapturedRegion', (result) => {
-      const region = result.lastCapturedRegion as { dataUrl?: string } | undefined;
-      if (region?.dataUrl) {
-        setCapturedImage(region.dataUrl);
-        setStatus('Region captured');
-      }
-    });
+    const refreshCaptureState = () => {
+      chrome.storage.local.get(
+        ['lastCapturedRegion', 'lastCaptureStatus', 'lastFlowState'],
+        (result) => {
+          const region = result.lastCapturedRegion as { dataUrl?: string } | undefined;
+          const captureStatus = result.lastCaptureStatus as
+            | {
+                ok: boolean;
+                error?: string;
+                rejected?: boolean;
+                bytes?: number;
+                width?: number;
+                height?: number;
+                capturedAt?: number;
+              }
+            | undefined;
+          const flowState = result.lastFlowState as FlowStatusRecord | undefined;
+
+          const hasNewerFlowOutcome =
+            flowState !== undefined &&
+            flowState.updatedAt > (captureStatus?.capturedAt ?? 0);
+
+          if (hasNewerFlowOutcome) {
+            if (flowState.outcome === 'error') {
+              setCapturedImage(null);
+            } else if (region?.dataUrl) {
+              setCapturedImage(region.dataUrl);
+            }
+            const label =
+              flowState.outcome === 'rejected'
+                ? 'Selection rejected'
+                : flowState.outcome === 'cancelled'
+                  ? 'Selection cancelled'
+                  : 'Capture failed';
+            const reasonSuffix = flowState.reason ? ` (${flowState.reason})` : '';
+            setStatus(`${label}${reasonSuffix} · IDLE`);
+            return;
+          }
+
+          if (captureStatus && !captureStatus.ok) {
+            if (!captureStatus.rejected) {
+              setCapturedImage(null);
+            } else if (region?.dataUrl) {
+              setCapturedImage(region.dataUrl);
+            }
+            const prefix = captureStatus.rejected ? 'Selection rejected' : 'Capture failed';
+            setStatus(
+              captureStatus.error ? `${prefix}: ${captureStatus.error}` : prefix
+            );
+          } else if (region?.dataUrl) {
+            setCapturedImage(region.dataUrl);
+            const hasDimensions =
+              typeof captureStatus?.width === 'number' &&
+              typeof captureStatus?.height === 'number';
+            if (hasDimensions && captureStatus?.bytes) {
+              setStatus(
+                `Region captured (${captureStatus.width} × ${captureStatus.height} px, ${captureStatus.bytes} bytes)`
+              );
+            } else if (captureStatus?.bytes) {
+              setStatus(`Region captured (${captureStatus.bytes} bytes)`);
+            } else {
+              setStatus('Region captured');
+            }
+          }
+        }
+      );
+    };
+
+    refreshCaptureState();
+    chrome.storage.onChanged.addListener(refreshCaptureState);
+    return () => chrome.storage.onChanged.removeListener(refreshCaptureState);
   }, []);
 
   const startSelection = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab.id === undefined) return;
-    chrome.tabs.sendMessage(tab.id, { type: 'START_SELECTION' });
-    window.close();
+    if (tab?.id === undefined) {
+      setStatus('No active tab found');
+      return;
+    }
+    try {
+      const response = (await chrome.tabs.sendMessage(tab.id, {
+        type: 'START_SELECTION',
+      })) as StartSelectionResponse | undefined;
+      if (response?.status === 'busy') {
+        setStatus('Capture in progress, please wait');
+        return;
+      }
+      window.close();
+    } catch {
+      setStatus('Reload this page or open a regular webpage to select');
+    }
   };
 
   return (

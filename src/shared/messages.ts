@@ -1,12 +1,47 @@
-import type { UserSettings } from "./types";
+import type { Rect, UserSettings, ViewportSize } from "./types";
+
+export type StartSelectionResponse = {
+  ok: boolean;
+  status: "selecting" | "already_selecting" | "busy";
+};
+
+export type CancelSelectionResponse = {
+  ok: true;
+  state: "IDLE";
+  cancelled: boolean;
+};
+
+export type CaptureRegionResponse =
+  | {
+      ok: true;
+      bytes: number;
+      mimeType: "image/png";
+      sx: number;
+      sy: number;
+      width: number;
+      height: number;
+      scaleX: number;
+      scaleY: number;
+      imageWidth: number;
+      imageHeight: number;
+    }
+  | {
+      ok: false;
+      bytes: 0;
+      error: string;
+      rejected?: boolean;
+    };
 
 export type ExtMessage =
   | { type: "START_SELECTION" }
+  | { type: "CANCEL_SELECTION" }
   | {
       type: "CAPTURE_REGION";
       payload: {
-        rect: { x: number; y: number; width: number; height: number };
-        viewport: { width: number; height: number };
+        rect: Rect;
+        viewport: ViewportSize;
+        devicePixelRatio?: number;
+        visualScale?: number;
       };
     }
   | { type: "CAPTURE_RESULT" }

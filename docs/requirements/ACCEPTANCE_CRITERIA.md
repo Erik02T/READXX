@@ -21,8 +21,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **AC-01** | QA01 | FR-001, CST-001 | Sucesso | Extensão empacotada | Instalar no Opera | Carga sem erros no console | Demonstração | Console limpo + ícone visível | **PASS (Opera GX - manual)** |
 | **AC-02** | QA02 | FR-001 | Sucesso | Instalada | Clique no ícone | Interface de controle abre | Demonstração | Popup/painel visível | **PASS (Opera GX - manual)** |
-| **AC-03** | QA03, F02 | FR-002/003, NFR-COMPAT-001 | Sucesso | Página com imagem | Ativar modo seleção + retângulo | Overlay ativo; coordenadas capturadas | Teste | Coordenadas logadas (sem dados sensíveis) | Planejado |
-| **AC-04** | QA04, F02 | FR-003/004 | Sucesso / regressão (zoom) | Região selecionada | Capturar | Recorte **sem deslocamento**, dimensões coerentes | Teste | Imagem recortada = área visual (zoom 100/150) | Planejado |
+| **AC-03** | QA03, F02 | FR-002/003, NFR-COMPAT-001 | Sucesso | Página com imagem | Ativar modo seleção + retângulo | Overlay ativo; coordenadas capturadas | Teste | Coordenadas logadas (sem dados sensíveis) | **PASS (Opera GX - manual)** |
+| **AC-04** | QA04, F02 | FR-003/004 | Sucesso / regressão (zoom) | Região selecionada | Capturar | Recorte **sem deslocamento**, dimensões coerentes | Teste | Imagem recortada = área visual (zoom 100/150) | **PASS (Opera GX - manual)** |
 | **AC-05** | QA05 | FR-005 | Sucesso (OCR) | Imagem com JP horizontal | Executar OCR | Texto reconhecido, CER dentro da meta proposta | Análise | Transcrição vs. referência | Planejado |
 | **AC-06** | QA06 | FR-006 | Sucesso (OCR vertical) | Imagem com JP vertical | Executar OCR | Texto vertical reconhecido | Análise | Transcrição vs. referência | Planejado — **bloqueado por PoC 0.2 (RSK-01)** |
 | **AC-07** | QA07 | FR-005 | Limite/dificuldade | Kanji + furigana | Executar OCR | Resultado utilizável para edição | Análise | Taxa de reconhecimento | Planejado |
@@ -34,7 +34,7 @@
 | **AC-13** | QA13 | FR-015, SEC-001 | Falha de entrada | Chave inválida | Solicitar tradução | Erro identificado e específico | Teste | Mensagem (não expõe a chave) | Planejado |
 | **AC-14** | QA14 | FR-014/015 | Falha / limite | Modelo indisponível | Selecionar modelo ausente | Mensagem apropriada | Teste | Aviso de indisponibilidade | Planejado |
 | **AC-15** | QA15 | DR-001, IR-003 | Recuperação/persistência | Configs salvas | Reiniciar Opera | Configurações mantidas | Teste | Valores restaurados | Planejado |
-| **AC-16** | QA16 | FR-003, NFR-REL-001 | Cancelamento | Em seleção | Cancelar | Operação interrompida; estado volta a IDLE | Teste | Sem estado órfão | Planejado |
+| **AC-16** | QA16 | FR-003, NFR-REL-001 | Cancelamento | Em seleção | Cancelar | Operação interrompida; estado volta a IDLE | Teste | Sem estado órfão | **PASS (Opera GX - manual)** |
 | **AC-17** | QA17 | FR-013 | Sucesso | Tradução exibida | Copiar original e traduzido | Texto correto na área de transferência | Teste | Conteúdo copiado confere | Planejado |
 
 ## Critérios de aceite por fase (gates operacionais, §5 da SRS)

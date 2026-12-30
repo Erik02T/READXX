@@ -1,3 +1,34 @@
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface ViewportSize {
+  width: number;
+  height: number;
+}
+
+export interface ViewportMetrics extends ViewportSize {
+  offsetLeft: number;
+  offsetTop: number;
+  visualScale: number;
+  devicePixelRatio: number;
+}
+
+export interface SelectionCoordinates {
+  rect: Rect;
+  viewport: ViewportSize;
+  devicePixelRatio: number;
+  visualScale: number;
+}
+
 export interface CaptureConfig {
   x: number;
   y: number;
@@ -22,5 +53,13 @@ export enum AppState {
   SELECTING = "SELECTING",
   CAPTURING = "CAPTURING",
   PROCESSING = "PROCESSING",
-  ERROR = "ERROR"
+  ERROR = "ERROR",
+  CANCELLED = "CANCELLED"
+}
+
+export interface FlowStatusRecord {
+  state: "IDLE";
+  outcome: "cancelled" | "rejected" | "error";
+  reason?: string;
+  updatedAt: number;
 }

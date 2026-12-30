@@ -1,7 +1,10 @@
-interface CapturePayload {
-  rect: { x: number; y: number; width: number; height: number };
-  viewport: { width: number; height: number };
-}
+import {
+  blobToDataUrl,
+  captureRegion,
+  type CapturePayload,
+} from "../features/capture";
+import { validateSelectionPayload } from "../features/selection/stateMachine";
+import type { CaptureRegionResponse } from "../shared/messages";
 
 chrome.runtime.onInstalled.addListener(() => {
   console.info("[MangaTranslator] service worker started");
@@ -9,55 +12,129 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== "CAPTURE_REGION") return false;
-  handleCapture(message.payload as CapturePayload, sender.tab?.id)
-    .then((result) => sendResponse(result))
-    .catch((err) => sendResponse({ error: String(err) }));
+
+  const validation = validateSelectionPayload(message.payload);
+  if (!validation.valid) {
+    const response: CaptureRegionResponse = {
+      ok: false,
+      bytes: 0,
+      error: validation.message,
+      rejected: true,
+    };
+    console.info("[MangaTranslator] capture rejected", {
+      reason: validation.reason,
+    });
+    sendResponse(response);
+    chrome.storage.local.set({
+      lastCaptureStatus: {
+        ok: false,
+        error: validation.message,
+        rejected: true,
+        capturedAt: Date.now(),
+      },
+    });
+    return false;
+  }
+
+  handleCapture(
+    message.payload as CapturePayload,
+    sender.tab?.id,
+    sender.tab?.windowId
+  )
+    .then((response) => {
+      sendResponse(response);
+      if (response.ok) {
+        chrome.storage.local.set({
+          lastCaptureStatus: {
+            ok: true,
+            bytes: response.bytes,
+            width: response.width,
+            height: response.height,
+            scaleX: response.scaleX,
+            scaleY: response.scaleY,
+            capturedAt: Date.now(),
+          },
+        });
+      } else {
+        chrome.storage.local.set({
+          lastCaptureStatus: {
+            ok: false,
+            error: response.error,
+            ...(response.rejected ? { rejected: true } : {}),
+            capturedAt: Date.now(),
+          },
+        });
+      }
+    })
+    .catch((err) => {
+      const error = err instanceof Error ? err.message : String(err);
+      const response: CaptureRegionResponse = { ok: false, bytes: 0, error };
+      sendResponse(response);
+      chrome.storage.local.set({
+        lastCaptureStatus: {
+          ok: false,
+          error,
+          capturedAt: Date.now(),
+        },
+      });
+    });
+
   return true;
 });
 
 async function handleCapture(
   payload: CapturePayload,
-  tabId?: number
-): Promise<{ ok: boolean; bytes: number; error?: string }> {
-  if (tabId === undefined) return { ok: false, bytes: 0, error: "no tab context" };
+  tabId?: number,
+  windowId?: number
+): Promise<CaptureRegionResponse> {
+  const { blob, bounds, bytes, mimeType } = await captureRegion(
+    payload,
+    tabId,
+    windowId
+  );
 
-  const { rect, viewport } = payload;
+  // Store a local data URL only for popup preview serialization; downstream OCR
+  // consumes the Blob directly and images never leave the browser (BR-001).
+  const dataUrl = await blobToDataUrl(blob);
 
-  const dataUrl = await chrome.tabs.captureVisibleTab(undefined, {
-    format: "png",
+  await chrome.storage.local.set({
+    lastCapturedRegion: {
+      dataUrl,
+      bytes,
+      mimeType,
+      rect: payload.rect,
+      viewport: payload.viewport,
+      width: bounds.sw,
+      height: bounds.sh,
+      scaleX: bounds.scaleX,
+      scaleY: bounds.scaleY,
+      capturedAt: Date.now(),
+    },
   });
-  const blob = await (await fetch(dataUrl)).blob();
-  const img = await createImageBitmap(blob);
 
-  // The screenshot may be at device-pixel resolution while the content
-  // script reports CSS pixels, so derive scale from the image itself.
-  const scale = viewport.width > 0 ? img.width / viewport.width : 1;
-
-  const sx = Math.round(rect.x * scale);
-  const sy = Math.round(rect.y * scale);
-  const sw = Math.round(rect.width * scale);
-  const sh = Math.round(rect.height * scale);
-
-  const out = new OffscreenCanvas(sw, sh);
-  const ctx = out.getContext("2d");
-  if (!ctx) throw new Error("2d context unavailable in service worker");
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-  img.close();
-
-  const cropped = await out.convertToBlob({ type: "image/png" });
-  const b64 = dataUrlToBase64(cropped);
-
-  await chrome.storage.local.set({ lastCapturedRegion: { dataUrl: b64, bytes: cropped.size, rect } });
-
-  console.info("[MangaTranslator] captured", { sw, sh, scale, bytes: cropped.size });
-  return { ok: true, bytes: cropped.size };
-}
-
-function dataUrlToBase64(blob: Blob): string {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
+  console.info("[MangaTranslator] captured", {
+    sx: bounds.sx,
+    sy: bounds.sy,
+    sw: bounds.sw,
+    sh: bounds.sh,
+    scaleX: bounds.scaleX,
+    scaleY: bounds.scaleY,
+    imageWidth: bounds.imageWidth,
+    imageHeight: bounds.imageHeight,
+    bytes,
   });
+
+  return {
+    ok: true,
+    bytes,
+    mimeType,
+    sx: bounds.sx,
+    sy: bounds.sy,
+    width: bounds.sw,
+    height: bounds.sh,
+    scaleX: bounds.scaleX,
+    scaleY: bounds.scaleY,
+    imageWidth: bounds.imageWidth,
+    imageHeight: bounds.imageHeight,
+  };
 }
