@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PoC 0.2 — OCR JP (h+v) local</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1a1a1a;
+        --muted: #5c5c5c;
+        --line: #d8d8d8;
+        --ok: #0b6e4f;
+        --bad: #9b2226;
+        --bg: #f7f4ef;
+        --panel: #fffdf8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        background:
+          radial-gradient(1200px 600px at 10% -10%, #efe6d6 0%, transparent 55%),
+          radial-gradient(900px 500px at 100% 0%, #e4ece7 0%, transparent 50%),
+          var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 0.35rem;
+        letter-spacing: -0.02em;
+      }
+      .sub { color: var(--muted); margin: 0 0 1.5rem; }
+      .grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1rem;
+      }
+      .card img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        background: #fff;
+        border: 1px solid var(--line);
+        margin-bottom: 0.75rem;
+      }
+      button {
+        appearance: none;
+        border: 1px solid #2b2b2b;
+        background: #2b2b2b;
+        color: #fff;
+        border-radius: 8px;
+        padding: 0.65rem 1rem;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.5; cursor: wait; }
+      button.secondary {
+        background: transparent;
+        color: var(--ink);
+      }
+      .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
+      .log {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+        background: #111;
+        color: #d7ffd7;
+        border-radius: 10px;
+        padding: 1rem;
+        min-height: 8rem;
+      }
+      .ok { color: var(--ok); font-weight: 600; }
+      .bad { color: var(--bad); font-weight: 600; }
+      .meta { font-size: 0.9rem; color: var(--muted); }
+      label.file {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px dashed var(--line);
+        padding: 0.55rem 0.8rem;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>PoC 0.2 — OCR japonês local (h + v)</h1>
+      <p class="sub">
+        TSK-002 · Tesseract.js WASM · modelos <code>jpn</code> / <code>jpn_vert</code> locais ·
+        nenhuma imagem sai do navegador
+      </p>
+
+      <div class="actions">
+        <button id="runAll" type="button">Rodar fixtures</button>
+        <label class="file">
+          Upload imagem
+          <input id="upload" type="file" accept="image/*" hidden />
+        </label>
+        <button id="runUpload" class="secondary" type="button" disabled>OCR upload</button>
+      </div>
+
+      <div id="fixtures" class="grid"></div>
+
+      <h2 style="margin-top:2rem;font-size:1.1rem;">Log</h2>
+      <div id="log" class="log">Pronto.</div>
+    </main>
+    <script type="module" src="/browser.ts"></script>
+  </body>
+</html>

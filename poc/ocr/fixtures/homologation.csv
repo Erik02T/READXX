@@ -1,0 +1,25 @@
+﻿id,file,category,orientation,reference,reading,source_type,license_status,approval_status,width,height
+clean-horizontal-01,jp-h-clean-01.png,clean-horizontal,horizontal,これはテストです,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,592,137
+clean-horizontal-02,jp-h-clean-02.png,clean-horizontal,horizontal,朝日は東から昇ります,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,720,140
+clean-horizontal-03,jp-h-clean-03.png,clean-horizontal,horizontal,今日は学校へ行きます,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,720,142
+clean-horizontal-04,jp-h-clean-04.png,clean-horizontal,horizontal,彼は本を読みました,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,656,140
+clean-horizontal-05,jp-h-clean-05.png,clean-horizontal,horizontal,電車が駅に到着しました,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,784,142
+clean-horizontal-06,jp-h-clean-06.png,clean-horizontal,horizontal,明日は晴れるでしょう,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,720,141
+clean-vertical-01,jp-v-clean-01.png,clean-vertical,vertical,こんにちは世界,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,511
+clean-vertical-02,jp-v-clean-02.png,clean-vertical,vertical,物語は続く,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,402
+clean-vertical-03,jp-v-clean-03.png,clean-vertical,vertical,静かに扉を閉めた,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,584
+clean-vertical-04,jp-v-clean-04.png,clean-vertical,vertical,もう一度会いたい,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,544
+clean-vertical-05,jp-v-clean-05.png,clean-vertical,vertical,夜明けまで走る,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,520
+clean-vertical-06,jp-v-clean-06.png,clean-vertical,vertical,ここから始まる,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,504
+kanji-dense-01,jp-kd-01.png,kanji-dense,horizontal,漫画の翻訳,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,400,140
+kanji-dense-02,jp-kd-02.png,kanji-dense,vertical,物語の始まり,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,458
+kanji-dense-03,jp-kd-03.png,kanji-dense,horizontal,異世界転生,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,400,141
+kanji-dense-04,jp-kd-04.png,kanji-dense,vertical,黒猫探偵事件簿,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,550
+kanji-dense-05,jp-kd-05.png,kanji-dense,horizontal,最後の魔法使い,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,528,141
+kanji-dense-06,jp-kd-06.png,kanji-dense,vertical,未来都市英雄伝,"vertical TTB, columns RTL",synthetic-original,project-owned,fixture-definition-only,144,552
+low-quality-01,jp-lq-01.png,low-quality,horizontal,少し暗い部屋です,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,592,140
+low-quality-02,jp-lq-02.png,low-quality,horizontal,彼女は急いで逃げた,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,656,142
+low-quality-03,jp-lq-03.png,low-quality,horizontal,待ってください,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,528,140
+low-quality-04,jp-lq-04.png,low-quality,horizontal,約束を忘れないで,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,592,140
+low-quality-05,jp-lq-05.png,low-quality,horizontal,音が聞こえますか,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,592,141
+low-quality-06,jp-lq-06.png,low-quality,horizontal,次の角を右へ曲がる,horizontal LTR,synthetic-original,project-owned,fixture-definition-only,656,142

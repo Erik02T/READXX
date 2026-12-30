@@ -5,7 +5,7 @@
 | Data | 2026-12-28 |
 | Status | **Proposed** |
 | Responsável | eriks |
-| Revisão | — |
+| Revisão | 2026-12-30 — TSK-005: manifesto fonte e `dist/manifest.json` validados |
 | Requisitos | SEC-004, IR-001, NFR-COMPAT-001, DEC-04 |
 
 ## Contexto e problema

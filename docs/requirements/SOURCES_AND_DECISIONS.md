@@ -26,7 +26,7 @@
 | --- | --- | --- | --- | --- |
 | **DEC-01** | Novo repositório vs. modificar READXX | **Confirmada**: repositório novo; READXX intacto | Plano técnico (autor do pedido), 2026-12-28 | BR-004, CST-001 |
 | **DEC-02** | Reaproveitar backend Spring Boot? | **Confirmada**: descartado | Plano §4 | CST-002 |
-| **DEC-03** | Mecanismo OCR: Tesseract.js vs. PaddleOCR.js vs. outro | **Proposta (aberta)**: decidido na homologação (F03) | Plano §3, sujeito a BR-002 | ASR NFR-PERF-001/002; RSK-01 |
+| **DEC-03** | Mecanismo OCR: Tesseract.js vs. PaddleOCR.js vs. outro | **Preliminar (PoC 0.2):** Tesseract.js + `jpn`/`jpn_vert` (`tessdata_fast`); formalizar em F03/ADR após manga real | PoC 0.2 (`poc/ocr/RESULTS.md`), 2026-12-29; sujeito a BR-002 | ASR NFR-PERF-001/002; RSK-01 mitigado em tipografia limpa |
 | **DEC-04** | Injeção do seletor: `scripting` vs. content script existente | **Proposta (aberta)** | Plano §4 (pede `scripting`); READXX usa content script ISOLATED (EVD-01) | ASR FR-002; validar compatibilidade Opera |
 
 ## Riscos (RSK) e Hipóteses (HYP)

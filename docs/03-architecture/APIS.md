@@ -10,10 +10,10 @@ Documentação dos contratos externos e internos. O contrato canônico deste inc
 | --- | --- |
 | **ID contrato** | IR-001 |
 | **Tipo** | HTTP REST (OpenAI-compatible) |
-| **Endpoint base** | `http://localhost:3001/v1` **(hipótese HYP-01, a validar)** |
+| **Endpoint base validado** | `http://127.0.0.1:31415/v1` |
 | **Consumidor** | Extensão Manga Translator (SW) |
 | **Provedor** | FreeLLMAPI local (usuário/instalação) |
-| **Status** | Proposto — PoC 0.3 decide viabilidade |
+| **Status** | Validado em PoC 0.3 — TSK-003 PASS |
 
 ### Operações disponíveis
 
@@ -25,7 +25,7 @@ Documentação dos contratos externos e internos. O contrato canônico deste inc
 ### Exemplo de requisição (tradução)
 
 ```json
-POST http://localhost:3001/v1/chat/completions
+POST http://127.0.0.1:31415/v1/chat/completions
 {
   "model": "gpt-4o-mini",  // dinâmico (FR-014)
   "messages": [

@@ -20,7 +20,7 @@
 - **Evidências exigidas:** Screenshots; transcrições de referência; log de requisição (sem chave).
 - **Riscos:** RSK-01/02. Se PoC falhar → NO-GO para F02+; replanejar (possível redução de escopo via CR).
 - **Data:** Sem data (estimativa do plano: 4–8h total; não é compromisso).
-- **Estado:** Planejado.
+- **Estado:** Parcial — TSK-002 evidenciado (`poc/ocr/`); TSK-001 (crop real) e TSK-003 pendentes.
 
 ---
 
@@ -33,7 +33,7 @@
 - **Evidências:** Captura de tela + console.
 - **Riscos:** RSK-04 (compatibilidade Opera). Se APIs MV3 não suportadas → contingência (Chromium ou API alternativa).
 - **Data:** Sem data.
-- **Estado:** Planejado.
+- **Estado:** **Atingido** - TSK-006 confirmada manualmente no Opera GX; AC-01/02 PASS.
 
 ---
 

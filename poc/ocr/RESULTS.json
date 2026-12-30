@@ -1,0 +1,178 @@
+{
+  "task": "TSK-002 / PoC 0.2",
+  "engine": "tesseract.js (WASM) + tessdata_fast",
+  "date": "2026-12-29T20:06:23.530Z",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "win32"
+  },
+  "fixtures": 4,
+  "avgCerHorizontal": 0,
+  "avgCerVertical": 0,
+  "avgCerOverall": 0,
+  "passHorizontal": true,
+  "passVertical": true,
+  "thresholdCer": 0.15,
+  "results": [
+    {
+      "id": "horizontal",
+      "file": "jp-horizontal.png",
+      "orientation": "horizontal",
+      "reference": "これはテストです",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "これはテストです",
+      "bestCer": 0,
+      "bestMs": 433,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "これ は テス ト で す",
+          "confidence": 93,
+          "ms": 433,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "これはテストです",
+          "hypothesis": "これはテストです"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "これ は テス ト で す",
+          "confidence": 93,
+          "ms": 291,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "これはテストです",
+          "hypothesis": "これはテストです"
+        }
+      ]
+    },
+    {
+      "id": "vertical",
+      "file": "jp-vertical.png",
+      "orientation": "vertical",
+      "reference": "こんにちは世界",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "こんにちは世界",
+      "bestCer": 0,
+      "bestMs": 385,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "こん に ち は 世 界",
+          "confidence": 90,
+          "ms": 385,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "こんにちは世界",
+          "hypothesis": "こんにちは世界"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "と\nち\nは\n世\n界",
+          "confidence": 65,
+          "ms": 263,
+          "cer": 0.42857142857142855,
+          "distance": 3,
+          "refLen": 7,
+          "hypLen": 5,
+          "reference": "こんにちは世界",
+          "hypothesis": "とちは世界"
+        }
+      ]
+    },
+    {
+      "id": "horizontal_kanji",
+      "file": "jp-horizontal-kanji.png",
+      "orientation": "horizontal",
+      "reference": "漫画の翻訳",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "漫画の翻訳",
+      "bestCer": 0,
+      "bestMs": 251,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "漫画 の 翻訳",
+          "confidence": 75,
+          "ms": 251,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "漫画の翻訳",
+          "hypothesis": "漫画の翻訳"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "",
+          "confidence": 0,
+          "ms": 236,
+          "cer": 1,
+          "distance": 5,
+          "refLen": 5,
+          "hypLen": 0,
+          "reference": "漫画の翻訳",
+          "hypothesis": ""
+        }
+      ]
+    },
+    {
+      "id": "vertical_kanji",
+      "file": "jp-vertical-kanji.png",
+      "orientation": "vertical",
+      "reference": "物語は続く",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "物語は続く",
+      "bestCer": 0,
+      "bestMs": 279,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "物語 は 続く",
+          "confidence": 96,
+          "ms": 279,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "物語は続く",
+          "hypothesis": "物語は続く"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "物\n語\nは\n続\nく",
+          "confidence": 89,
+          "ms": 255,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "物語は続く",
+          "hypothesis": "物語は続く"
+        }
+      ]
+    }
+  ]
+}

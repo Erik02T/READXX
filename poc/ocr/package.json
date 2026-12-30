@@ -1,0 +1,23 @@
+{
+  "name": "manga-translator-poc-ocr",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "PoC 0.2 / TSK-002 — Japanese OCR (h+v) in-browser via Tesseract.js WASM",
+  "scripts": {
+    "fixtures": "python generate_fixtures.py",
+    "ocr": "node run_ocr.mjs",
+    "poc": "python generate_fixtures.py && node run_ocr.mjs",
+    "translation": "node run_translation.mjs",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "tesseract.js": "^5.1.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  },
+  "license": "MIT"
+}

@@ -3,9 +3,9 @@
 | Metadado | Valor |
 | --- | --- |
 | Data | 2026-12-28 |
-| Status | **Proposed** |
+| Status | **Proposed** (PoC 0.2: Tesseract.js preliminar) |
 | Responsável | eriks |
-| Revisão | — |
+| Revisão | 2026-12-29 — PoC 0.2 (`poc/ocr/RESULTS.md`): H/V CER 0% em fixtures sintéticas com `jpn`/`jpn_vert`; formalizar após manga real |
 | Requisitos | FR-005, FR-006, NFR-PERF-001, NFR-MAINT-001, BR-002 |
 
 ## Contexto e problema

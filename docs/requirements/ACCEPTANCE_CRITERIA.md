@@ -19,8 +19,8 @@
 
 | AC-ID | QA de origem | Requisito(s) | Cenário / tipo | Pré-condição | Ato / evento | Resultado observável (passa se) | Método | Evidência esperada | Executado? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **AC-01** | QA01 | FR-001, CST-001 | Sucesso | Extensão empacotada | Instalar no Opera | Carga sem erros no console | Demonstração | Console limpo + ícone visível | Planejado |
-| **AC-02** | QA02 | FR-001 | Sucesso | Instalada | Clique no ícone | Interface de controle abre | Demonstração | Popup/painel visível | Planejado |
+| **AC-01** | QA01 | FR-001, CST-001 | Sucesso | Extensão empacotada | Instalar no Opera | Carga sem erros no console | Demonstração | Console limpo + ícone visível | **PASS (Opera GX - manual)** |
+| **AC-02** | QA02 | FR-001 | Sucesso | Instalada | Clique no ícone | Interface de controle abre | Demonstração | Popup/painel visível | **PASS (Opera GX - manual)** |
 | **AC-03** | QA03, F02 | FR-002/003, NFR-COMPAT-001 | Sucesso | Página com imagem | Ativar modo seleção + retângulo | Overlay ativo; coordenadas capturadas | Teste | Coordenadas logadas (sem dados sensíveis) | Planejado |
 | **AC-04** | QA04, F02 | FR-003/004 | Sucesso / regressão (zoom) | Região selecionada | Capturar | Recorte **sem deslocamento**, dimensões coerentes | Teste | Imagem recortada = área visual (zoom 100/150) | Planejado |
 | **AC-05** | QA05 | FR-005 | Sucesso (OCR) | Imagem com JP horizontal | Executar OCR | Texto reconhecido, CER dentro da meta proposta | Análise | Transcrição vs. referência | Planejado |
