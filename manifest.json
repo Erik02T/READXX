@@ -34,7 +34,7 @@
   ],
 
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://localhost:3001; default-src 'self'; frame-ancestors 'none'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://localhost:3001; default-src 'self'; frame-ancestors 'none'"
   },
 
   "icons": {

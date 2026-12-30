@@ -97,7 +97,7 @@ async function main() {
     arr.length ? arr.reduce((s, r) => s + r.bestCer, 0) / arr.length : null;
 
   const summary = {
-    task: "TSK-002 / PoC 0.2",
+    task: "TSK-015 / Homologação OCR",
     engine: "tesseract.js (WASM) + tessdata_fast",
     date: new Date().toISOString(),
     environment: {
@@ -105,6 +105,11 @@ async function main() {
       platform: process.platform,
     },
     fixtures: results.length,
+    fixtureSetType: "synthetic-original",
+    fixtureApprovalStatus: "fixture-definition-only",
+    formalApproval: false,
+    formalApprovalReason:
+      "Requires at least 20 authorized real manga crops; synthetic fixtures validate the pipeline only.",
     avgCerHorizontal: avg(horizontal),
     avgCerVertical: avg(vertical),
     avgCerOverall: avg(results),
@@ -121,7 +126,7 @@ async function main() {
   const md = renderMarkdown(summary);
   await writeFile(path.join(ROOT, "RESULTS.md"), md, "utf8");
 
-  console.log("\n=== PoC 0.2 summary ===");
+  console.log("\n=== TSK-015 synthetic homologation benchmark ===");
   console.log(
     `H avg CER=${pct(summary.avgCerHorizontal)} pass=${summary.passHorizontal}`,
   );
@@ -144,7 +149,7 @@ function renderMarkdown(summary) {
     )
     .join("\n");
 
-  return `# PoC 0.2 / TSK-002 — Resultados OCR JP (local)
+  return `# TSK-015 — Homologação OCR JP no conjunto de 24 fixtures
 
 | Metadado | Valor |
 | --- | --- |
@@ -152,6 +157,8 @@ function renderMarkdown(summary) {
 | Motor | ${summary.engine} |
 | Node | ${summary.environment.node} / ${summary.environment.platform} |
 | Limiar CER (proposto C3) | ≤ ${(summary.thresholdCer * 100).toFixed(0)}% |
+| Tipo do conjunto | Fixtures sintéticas originais (não são manga real) |
+| Aprovação formal | **Pendente** — exige ≥20 recortes reais autorizados |
 | CER médio horizontal | **${pct(summary.avgCerHorizontal)}** (pass=${summary.passHorizontal}) |
 | CER médio vertical | **${pct(summary.avgCerVertical)}** (pass=${summary.passVertical}) |
 | CER médio geral | **${pct(summary.avgCerOverall)}** |

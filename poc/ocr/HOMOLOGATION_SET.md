@@ -3,7 +3,7 @@
 | Metadado | Valor |
 | --- | --- |
 | Data | 2026-12-30 |
-| Status | **Preparado; aprovacao OCR final pendente de TSK-015** |
+| Status | **Preparado; benchmark sintético executado; homologação real pendente de TSK-015** |
 | Quantidade | 24 imagens |
 | Categorias | 4, com 6 imagens cada |
 | Referencias | `poc/ocr/fixtures/homologation.csv` |
@@ -26,6 +26,7 @@ Cada fixture possui transcricao de referencia, orientacao, leitura esperada e ca
 ## Limites conhecidos
 
 - Os 24 arquivos desta versao sao fixtures sinteticas originais e nao demonstram BR-002 por si so.
+- O benchmark sintético atual atingiu CER médio horizontal 1,8%, vertical 1,6% e geral 1,7%, mas continua não aprovado formalmente.
 - Antes de homologar o mecanismo OCR para o produto, TSK-015 deve incluir pelo menos 20 imagens reais do escopo,
   com licenca ou autorizacao documentada para uso local.
 - Material protegido por copyright nao deve ser incorporado sem direito de uso.
