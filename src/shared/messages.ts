@@ -42,6 +42,14 @@ export type TranslationModelsResponse =
   | { ok: true; models: string[]; selectedModel: string }
   | { ok: false; error: string; code: string };
 
+export type ShowResultsPayload = {
+  originalText: string;
+  translatedText: string;
+  targetLang: string;
+  status: "loading" | "streaming" | "complete" | "error";
+  error?: string;
+};
+
 export type ExtMessage =
   | { type: "START_SELECTION" }
   | { type: "CANCEL_SELECTION" }
@@ -56,6 +64,7 @@ export type ExtMessage =
     }
   | { type: "CAPTURE_RESULT" }
   | { type: "TRANSLATE_TEXT"; text: string; targetLang: string }
+  | { type: "SHOW_RESULTS"; payload: ShowResultsPayload }
   | { type: "LIST_TRANSLATION_MODELS" }
   | { type: "SETTINGS_GET" }
   | { type: "SETTINGS_SET"; settings: Partial<UserSettings> };

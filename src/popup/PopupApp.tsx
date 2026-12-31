@@ -14,6 +14,7 @@ import {
 import type {
   StartSelectionResponse,
   TranslationStreamEvent,
+  ShowResultsPayload,
 } from '../shared/messages';
 import { getSettings, saveSettings } from '../shared/storage';
 import type { FlowStatusRecord, TranslationConfig } from '../shared/types';
@@ -26,6 +27,20 @@ interface OcrRunMeta {
   scale: number;
   inverted: boolean;
   resolvedOrientation: OcrOrientation;
+}
+
+async function showResultsOnPage(payload: ShowResultsPayload): Promise<void> {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tabId = tabs[0]?.id;
+    if (tabId === undefined) return;
+    await chrome.tabs.sendMessage(tabId, {
+      type: 'SHOW_RESULTS',
+      payload,
+    });
+  } catch {
+    // The floating panel is optional outside regular webpages with content scripts.
+  }
 }
 
 export default function PopupApp() {
@@ -279,9 +294,16 @@ export default function PopupApp() {
   const runTranslation = () => {
     if (!ocrResult?.text || translationRunning) return;
 
+    let streamedText = '';
     setTranslationRunning(true);
     setTranslatedText(null);
     setTranslationError(null);
+    void showResultsOnPage({
+      originalText: ocrResult.text,
+      translatedText: '',
+      targetLang: translationConfig.targetLang,
+      status: 'loading',
+    });
     try {
       const port = chrome.runtime.connect({ name: 'translation' });
       let completed = false;
@@ -292,7 +314,17 @@ export default function PopupApp() {
       port.onMessage.addListener((event: TranslationStreamEvent) => {
         if (event.type === 'TRANSLATION_PONG') return;
         if (event.type === 'TRANSLATION_CHUNK') {
-          setTranslatedText((current) => `${current ?? ''}${event.text}`);
+          streamedText += event.text;
+          setTranslatedText((current) => {
+            const next = `${current ?? ''}${event.text}`;
+            void showResultsOnPage({
+              originalText: ocrResult.text,
+              translatedText: next,
+              targetLang: translationConfig.targetLang,
+              status: 'streaming',
+            });
+            return next;
+          });
           return;
         }
         completed = true;
@@ -300,8 +332,21 @@ export default function PopupApp() {
         setTranslationRunning(false);
         if (event.type === 'TRANSLATION_COMPLETE') {
           setTranslatedText(event.translatedText);
+          void showResultsOnPage({
+            originalText: ocrResult.text,
+            translatedText: event.translatedText,
+            targetLang: translationConfig.targetLang,
+            status: 'complete',
+          });
         } else {
           setTranslationError(event.error);
+          void showResultsOnPage({
+            originalText: ocrResult.text,
+            translatedText: streamedText,
+            targetLang: translationConfig.targetLang,
+            status: 'error',
+            error: event.error,
+          });
         }
         port.disconnect();
       });
@@ -310,6 +355,13 @@ export default function PopupApp() {
         if (!completed) {
           setTranslationError('The translation connection was interrupted.');
           setTranslationRunning(false);
+          void showResultsOnPage({
+            originalText: ocrResult.text,
+            translatedText: streamedText,
+            targetLang: translationConfig.targetLang,
+            status: 'error',
+            error: 'The translation connection was interrupted.',
+          });
         }
       });
       port.postMessage({
@@ -320,6 +372,13 @@ export default function PopupApp() {
     } catch {
       setTranslationRunning(false);
       setTranslationError('The translation request failed.');
+      void showResultsOnPage({
+        originalText: ocrResult.text,
+        translatedText: streamedText,
+        targetLang: translationConfig.targetLang,
+        status: 'error',
+        error: 'The translation request failed.',
+      });
     }
   };
 

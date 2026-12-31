@@ -16,8 +16,13 @@ import type {
   StartSelectionResponse,
 } from "../shared/messages";
 import type { FlowStatusRecord } from "../shared/types";
+import {
+  ResultsOverlay,
+  validateResultsPayload,
+} from "../features/results";
 
 let activeCaptureId = 0;
+const resultsOverlay = new ResultsOverlay();
 
 function persistFlowState(record: FlowStatusRecord): void {
   try {
@@ -182,6 +187,16 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       cancelled: wasBusy,
     };
     sendResponse(response);
+    return false;
+  }
+
+  if (message?.type === "SHOW_RESULTS") {
+    if (!validateResultsPayload(message.payload)) {
+      sendResponse({ ok: false, error: "invalid-results-payload" });
+      return false;
+    }
+    resultsOverlay.show(message.payload);
+    sendResponse({ ok: true });
     return false;
   }
 
