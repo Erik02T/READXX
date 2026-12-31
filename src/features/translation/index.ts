@@ -9,7 +9,10 @@ export {
   type FreeLLMAPIErrorCode,
   type TranslationTargetLang,
 } from "./types.ts";
-export { buildTranslationSystemPrompt } from "./prompts.ts";
+export {
+  buildFuriganaSystemPrompt,
+  buildTranslationSystemPrompt,
+} from "./prompts.ts";
 export {
   TRANSLATION_TARGET_LANGUAGES,
   isTranslationTargetLang,

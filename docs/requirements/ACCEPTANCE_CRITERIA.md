@@ -26,7 +26,7 @@
 | **AC-05** | QA05 | FR-005, NFR-PERF-001 | Sucesso (OCR) | Imagem com JP horizontal | Executar OCR | Texto reconhecido, CER dentro da meta proposta; popup permanece responsivo | Análise | Transcrição vs. referência + interação durante OCR | **Preliminar PASS (TSK-011/012; TSK-013 Worker confirmado; 24 fixtures: H 1.8%; formal em TSK-015 pendente de manga real)** |
 | **AC-06** | QA06 | FR-006 | Sucesso (OCR vertical) | Imagem com JP vertical | Executar OCR | Texto vertical reconhecido | Análise | Transcrição vs. referência | **Preliminar PASS (Opera GX ~85–95%; 24 fixtures: V 1.6%; formal em TSK-015 pendente de manga real)** |
 | **AC-07** | QA07 | FR-005 | Limite/dificuldade | Kanji + furigana | Executar OCR | Resultado normalizado e utilizável para edição; falhas retornam mensagem clara sem detalhes internos | Análise / teste unitário | Texto normalizado + taxa de reconhecimento + erro recuperável | **Implementado (TSK-014); validação formal correlacionada a TSK-015 pendente de manga real** |
-| **AC-08** | QA08 | FR-007/008 | Sucesso + persistência local | Texto reconhecido | Editar texto | Alteração preservada até a tradução | Teste | Valor editado enviado à API | Planejado |
+| **AC-08** | QA08 | FR-007/008 | Sucesso + persistência local | Texto reconhecido | Editar texto | Alteração preservada até a tradução | Teste | Valor editado enviado à API | **PASS (Opera GX - TSK-023 validada pelo usuário)** |
 | **AC-09** | QA09 | FR-009/010, IR-001 | Sucesso (tradução PT-BR) | Texto + API disponível | Traduzir PT-BR | Tradução correta e coerente | Teste | Saída traduzida | **Preliminary PASS (Opera GX - manual; usuário confirmou tradução correta após reduzir modelos ativos no FreeLLMAPI)** |
 | **AC-10** | QA10 | FR-010 | Sucesso (tradução EN) | Texto + API | Traduzir inglês | Tradução correta | Teste | Saída traduzida | **Preliminary PASS (Opera GX - manual; usuário informou que as traduções PT-BR/EN estão aparentemente OK)** |
 | **AC-11** | QA11 | FR-011 | Sucesso (configurável) | Outro idioma selecionado | Traduzir | Idioma configurável reflete na saída | Teste | Seleção → saída no idioma | **PASS (Opera GX - manual; TSK-019 validada pelo usuário)** |
@@ -35,7 +35,7 @@
 | **AC-14** | QA14 | FR-014/015 | Falha / limite | Modelos disponíveis | Descobrir modelos; selecionar modelo disponível | Lista exibida e seleção persistida | Teste | Lista disponível no popup | **PASS (Opera GX - manual)** |
 | **AC-15** | QA15 | DR-001, IR-003 | Recuperação/persistência | Configs salvas | Reiniciar Opera | Configurações mantidas | Teste | Valores restaurados | Planejado |
 | **AC-16** | QA16 | FR-003, NFR-REL-001 | Cancelamento | Em seleção | Cancelar | Operação interrompida; estado volta a IDLE | Teste | Sem estado órfão | **PASS (Opera GX - manual)** |
-| **AC-17** | QA17 | FR-013 | Sucesso | Tradução exibida | Copiar original e traduzido | Texto correto na área de transferência | Teste | Conteúdo copiado confere | Planejado |
+| **AC-17** | QA17 | FR-013 | Sucesso | Tradução exibida | Copiar original e traduzido | Texto correto na área de transferência | Teste | Conteúdo copiado confere | **PASS (Opera GX - TSK-024 validada pelo usuário)** |
 
 ## Critérios de aceite por fase (gates operacionais, §5 da SRS)
 

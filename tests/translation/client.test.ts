@@ -158,6 +158,66 @@ describe("FreeLLMAPIClient", () => {
     assert.equal(body.messages[1].content, "都会 とかい 都会 とかい");
   });
 
+  it("instructs the model to infer missing kanji readings contextually", async () => {
+    let requestBody = "";
+    globalThis.fetch = async (_input, init) => {
+      requestBody = String(init?.body);
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: "Hoje, eu vou comer." } }],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    };
+
+    const client = createFreeLLMAPIClient({
+      endpoint: "http://localhost:3001/v1",
+      apiKey: "test-secret",
+      model: "free-model",
+    });
+
+    assert.equal(
+      await client.translate("今日は朝ご飯を食べる", "pt-BR"),
+      "Hoje, eu vou comer."
+    );
+    const body = JSON.parse(requestBody);
+    assert.match(body.messages[0].content, /silently resolve the pronunciation of kanji/i);
+    assert.match(body.messages[0].content, /infer the most likely Japanese reading/i);
+    assert.match(body.messages[0].content, /do not ask the user or require manual correction/i);
+  });
+
+  it("generates contextual furigana as a separate automatic result", async () => {
+    let requestBody = "";
+    globalThis.fetch = async (_input, init) => {
+      requestBody = String(init?.body);
+      return new Response(
+        JSON.stringify({
+          choices: [{
+            message: {
+              content: "今日(きょう)は朝ご飯(あさごはん)を食べる",
+            },
+          }],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    };
+
+    const client = createFreeLLMAPIClient({
+      endpoint: "http://localhost:3001/v1",
+      apiKey: "test-secret",
+      model: "free-model",
+    });
+
+    assert.equal(
+      await client.generateFurigana("今日は朝ご飯を食べる"),
+      "今日(きょう)は朝ご飯(あさごはん)を食べる"
+    );
+    const body = JSON.parse(requestBody);
+    assert.match(body.messages[0].content, /Add a Japanese reading/i);
+    assert.match(body.messages[0].content, /reading.*fits.*context/i);
+    assert.equal(body.messages[1].content, "今日は朝ご飯を食べる");
+  });
+
   it("lists models and translates through OpenAI-compatible endpoints", async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     globalThis.fetch = async (input, init) => {

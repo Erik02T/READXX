@@ -16,9 +16,12 @@ import type {
   TranslationStreamEvent,
   ShowResultsPayload,
 } from '../shared/messages';
+import { isTranslationStreamEvent } from '../shared/messages';
 import { getSettings, saveSettings } from '../shared/storage';
 import type { FlowStatusRecord, TranslationConfig } from '../shared/types';
 import { TRANSLATION_TARGET_LANGUAGES } from '../shared/translationLanguages';
+import { copyTextToClipboard } from '../shared/clipboard';
+import './Popup.css';
 
 type OrientationChoice = 'auto' | OcrOrientation;
 
@@ -56,6 +59,7 @@ export default function PopupApp() {
   const [ocrMeta, setOcrMeta] = useState<OcrRunMeta | null>(null);
   const [ocrError, setOcrError] = useState<string | null>(null);
   const [translationRunning, setTranslationRunning] = useState(false);
+  const [furiganaText, setFuriganaText] = useState<string | null>(null);
   const [translatedText, setTranslatedText] = useState<string | null>(null);
   const [translationError, setTranslationError] = useState<string | null>(null);
   const [translationConfig, setTranslationConfig] = useState<
@@ -72,7 +76,22 @@ export default function PopupApp() {
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsMessage, setModelsMessage] = useState<string | null>(null);
+  const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<
+    'home' | 'capture' | 'ocr' | 'translation' | 'settings'
+  >('home');
   const ocrEngineRef = useRef<OcrEngine | null>(null);
+  const translationConfigRef = useRef<
+    Omit<TranslationConfig, 'apiKey'>
+  >({
+    endpoint: 'http://localhost:3001/v1',
+    model: 'gpt-4o-mini',
+    targetLang: 'pt-BR',
+  });
+
+  useEffect(() => {
+    translationConfigRef.current = translationConfig;
+  }, [translationConfig]);
 
   useEffect(() => {
     getSettings()
@@ -90,7 +109,59 @@ export default function PopupApp() {
       .catch(() => {
         setSettingsMessage('Could not load saved settings.');
       });
+
+    const handleRecognizedTextUpdate = (message: unknown) => {
+      if (
+        !message ||
+        typeof message !== 'object' ||
+        (message as { type?: unknown }).type !== 'UPDATE_RECOGNIZED_TEXT'
+      ) {
+        return;
+      }
+      const text = (message as { text?: unknown }).text;
+      if (typeof text !== 'string') return;
+
+      setOcrResult((current) =>
+        current ? { ...current, text } : current
+      );
+      setTranslatedText(null);
+      setFuriganaText(null);
+      setTranslationError(null);
+      // No SHOW_RESULTS echo here: this update is usually mirrored FROM the
+      // page modal (UPDATE_RECOGNIZED_TEXT), which already displays the text.
+      // Echoing would clobber the modal's language select and clear its
+      // furigana/translation view. Popup-originated edits mirror themselves
+      // via showResultsOnPage in the textarea onChange below.
+    };
+    const handleTranslationResult = (message: unknown) => {
+      if (
+        !message ||
+        typeof message !== 'object' ||
+        (message as { type?: unknown }).type !== 'TRANSLATION_RESULT_EVENT' ||
+        !isTranslationStreamEvent((message as { event?: unknown }).event)
+      ) {
+        return;
+      }
+
+      const event = (message as { event: TranslationStreamEvent }).event;
+      if (event.type === 'FURIGANA_COMPLETE') {
+        setFuriganaText(event.furiganaText);
+      } else if (event.type === 'TRANSLATION_CHUNK') {
+        setTranslatedText((current) => `${current ?? ''}${event.text}`);
+      } else if (event.type === 'TRANSLATION_COMPLETE') {
+        setTranslatedText(event.translatedText);
+        setTranslationRunning(false);
+      } else if (event.type === 'TRANSLATION_ERROR') {
+        setTranslationError(event.error);
+        setTranslationRunning(false);
+      }
+    };
+    chrome.runtime.onMessage.addListener(handleRecognizedTextUpdate);
+    chrome.runtime.onMessage.addListener(handleTranslationResult);
+
     return () => {
+      chrome.runtime.onMessage.removeListener(handleRecognizedTextUpdate);
+      chrome.runtime.onMessage.removeListener(handleTranslationResult);
       void ocrEngineRef.current?.terminate();
       ocrEngineRef.current = null;
     };
@@ -102,6 +173,7 @@ export default function PopupApp() {
     setOcrError(null);
     setOcrProgress(null);
     setTranslatedText(null);
+    setFuriganaText(null);
     setTranslationError(null);
   }, [capturedAt]);
 
@@ -295,93 +367,46 @@ export default function PopupApp() {
     }
   };
 
-  const runTranslation = () => {
+  const runTranslation = async () => {
     if (!ocrResult?.text || translationRunning) return;
 
-    let streamedText = '';
     setTranslationRunning(true);
     setTranslatedText(null);
+    setFuriganaText(null);
     setTranslationError(null);
-    void showResultsOnPage({
-      originalText: ocrResult.text,
-      translatedText: '',
-      targetLang: translationConfig.targetLang,
-      status: 'loading',
-    });
+    setActiveSection('translation');
+
     try {
-      const port = chrome.runtime.connect({ name: 'translation' });
-      let completed = false;
-      const heartbeat = window.setInterval(() => {
-        port.postMessage({ type: 'TRANSLATION_PING' });
-      }, 15_000);
-      port.postMessage({ type: 'TRANSLATION_PING' });
-      port.onMessage.addListener((event: TranslationStreamEvent) => {
-        if (event.type === 'TRANSLATION_PONG') return;
-        if (event.type === 'TRANSLATION_CHUNK') {
-          streamedText += event.text;
-          setTranslatedText((current) => {
-            const next = `${current ?? ''}${event.text}`;
-            void showResultsOnPage({
-              originalText: ocrResult.text,
-              translatedText: next,
-              targetLang: translationConfig.targetLang,
-              status: 'streaming',
-            });
-            return next;
-          });
-          return;
-        }
-        completed = true;
-        window.clearInterval(heartbeat);
-        setTranslationRunning(false);
-        if (event.type === 'TRANSLATION_COMPLETE') {
-          setTranslatedText(event.translatedText);
-          void showResultsOnPage({
-            originalText: ocrResult.text,
-            translatedText: event.translatedText,
-            targetLang: translationConfig.targetLang,
-            status: 'complete',
-          });
-        } else {
-          setTranslationError(event.error);
-          void showResultsOnPage({
-            originalText: ocrResult.text,
-            translatedText: streamedText,
-            targetLang: translationConfig.targetLang,
-            status: 'error',
-            error: event.error,
-          });
-        }
-        port.disconnect();
-      });
-      port.onDisconnect.addListener(() => {
-        window.clearInterval(heartbeat);
-        if (!completed) {
-          setTranslationError('The translation connection was interrupted.');
-          setTranslationRunning(false);
-          void showResultsOnPage({
-            originalText: ocrResult.text,
-            translatedText: streamedText,
-            targetLang: translationConfig.targetLang,
-            status: 'error',
-            error: 'The translation connection was interrupted.',
-          });
-        }
-      });
-      port.postMessage({
-        type: 'TRANSLATE_TEXT',
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab?.id === undefined) {
+        throw new Error('No active tab found.');
+      }
+      const response = await chrome.tabs.sendMessage(tab.id, {
+        type: 'START_TRANSLATION',
         text: ocrResult.text,
         targetLang: translationConfig.targetLang,
       });
+      if (
+        !response ||
+        typeof response !== 'object' ||
+        (response as { ok?: unknown }).ok !== true
+      ) {
+        throw new Error(
+          (response as { error?: string } | undefined)?.error === 'translation-already-running'
+            ? 'A translation is already running in the floating panel.'
+            : 'The translation could not be started on this page.'
+        );
+      }
     } catch {
       setTranslationRunning(false);
       setTranslationError('The translation request failed.');
       void showResultsOnPage({
         originalText: ocrResult.text,
-        translatedText: streamedText,
+        furiganaText: '',
+        translatedText: '',
         targetLang: translationConfig.targetLang,
         status: 'error',
-        error: 'The translation request failed.',
+        error: 'The translation request failed or this page does not support the floating panel.',
       });
     }
   };
@@ -426,6 +451,36 @@ export default function PopupApp() {
     } finally {
       setSettingsSaving(false);
     }
+  };
+
+  const copyText = async (text: string, kind: 'original' | 'tradução') => {
+    const clipboard = navigator.clipboard
+      ? { writeText: (value: string) => navigator.clipboard.writeText(value) }
+      : undefined;
+    const copied = await copyTextToClipboard(
+      text,
+      clipboard,
+      () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.documentElement.appendChild(textarea);
+        textarea.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          textarea.remove();
+        }
+      }
+    );
+    setCopyMessage(
+      copied
+        ? `Texto ${kind} copiado.`
+        : !text
+          ? `Nada para copiar no texto ${kind}.`
+          : `Não foi possível copiar o texto ${kind}.`
+    );
   };
 
   const discoverModels = async () => {
@@ -477,344 +532,268 @@ export default function PopupApp() {
     }
   };
 
-  const selectStyle = {
-    flex: 1,
-    fontSize: 11,
-    padding: '4px 6px',
-    borderRadius: 4,
-    border: '1px solid #cbd5e1',
-    background: '#fff',
-    color: '#0f172a',
-  } as const;
-  const configInputStyle = {
-    width: '100%',
-    boxSizing: 'border-box' as const,
-    fontSize: 11,
-    padding: '6px',
-    borderRadius: 4,
-    border: '1px solid #cbd5e1',
-    background: '#fff',
-    color: '#0f172a',
-  };
+  const navItems = [
+    { id: 'home' as const, label: 'Início', icon: '⌂' },
+    { id: 'capture' as const, label: 'Captura', icon: '▧' },
+    { id: 'ocr' as const, label: 'OCR', icon: '◫' },
+    { id: 'translation' as const, label: 'Tradução', icon: '▷' },
+    { id: 'settings' as const, label: 'Configurações', icon: '⚙' },
+  ];
 
   return (
-    <div style={{ width: 290, padding: 12, fontFamily: 'sans-serif' }}>
-      <h1 style={{ fontSize: 16, margin: '0 0 8px' }}>Manga Translator</h1>
-      <p style={{ fontSize: 12, color: '#666', margin: '0 0 12px' }}>{status}</p>
-      <details style={{ marginBottom: 10 }}>
-        <summary style={{ cursor: 'pointer', fontSize: 12 }}>
-          Translation settings
-          {hasSavedApiKey ? ' · API key saved' : ' · API key not set'}
-        </summary>
-        <div style={{ display: 'grid', gap: 7, marginTop: 8 }}>
-          <label style={{ fontSize: 11 }}>
-            Local API endpoint
-            <input
-              aria-label="Local API endpoint"
-              type="url"
-              value={translationConfig.endpoint}
-              onChange={(event) =>
-                setTranslationConfig({
-                  ...translationConfig,
-                  endpoint: event.target.value,
-                })
-              }
-              style={configInputStyle}
-            />
-          </label>
-          <label style={{ fontSize: 11 }}>
-            Model ID
-            {availableModels.length > 0 ? (
-              <select
-                aria-label="Model ID"
-                value={
-                  availableModels.includes(translationConfig.model)
-                    ? translationConfig.model
-                    : ''
-                }
-                onChange={async (event) => {
-                  const model = event.target.value;
-                  setTranslationConfig({
-                    ...translationConfig,
-                    model,
-                  });
-                  try {
-                    const current = await getSettings();
-                    await saveSettings({
-                      translation: {
-                        ...current.translation,
-                        ...translationConfig,
-                        model,
-                        apiKey: apiKeyInput.trim() || current.translation.apiKey,
-                      },
-                    });
-                    setModelsMessage(`Selected model "${model}" and saved it locally.`);
-                  } catch {
-                    setModelsMessage('Could not persist the selected model.');
-                  }
-                }}
-                style={configInputStyle}
-              >
-                {!availableModels.includes(translationConfig.model) && (
-                  <option value="" disabled>
-                    Select an available model
-                  </option>
-                )}
-                {availableModels.map((model) => (
-                  <option key={model} value={model}>{model}</option>
-                ))}
-              </select>
-            ) : (
-              <input
-                aria-label="Model ID"
-                value={translationConfig.model}
-                onChange={(event) =>
-                  setTranslationConfig({
-                    ...translationConfig,
-                    model: event.target.value,
-                  })
-                }
-                style={configInputStyle}
-              />
-            )}
-          </label>
-          <button
-            onClick={discoverModels}
-            disabled={modelsLoading || settingsSaving}
-            style={{ ...configInputStyle, cursor: 'pointer' }}
-          >
-            {modelsLoading ? 'Discovering models…' : 'Discover models'}
-          </button>
-          {modelsMessage && (
-            <p style={{ fontSize: 11, color: '#475569', margin: 0 }}>
-              {modelsMessage}
-            </p>
-          )}
-          <label style={{ fontSize: 11 }}>
-            API key
-            <input
-              aria-label="API key"
-              type="password"
-              autoComplete="new-password"
-              value={apiKeyInput}
-              placeholder={
-                hasSavedApiKey ? 'Saved; enter a new key to replace' : 'Enter API key'
-              }
-              onChange={(event) => setApiKeyInput(event.target.value)}
-              style={configInputStyle}
-            />
-          </label>
-          <label style={{ fontSize: 11 }}>
-            Target language
-            <select
-              aria-label="Target language"
-              value={translationConfig.targetLang}
-              onChange={(event) =>
-                setTranslationConfig({
-                  ...translationConfig,
-                  targetLang: event.target.value as TranslationConfig['targetLang'],
-                })
-              }
-              style={configInputStyle}
-            >
-              {TRANSLATION_TARGET_LANGUAGES.map((language) => (
-                <option key={language.code} value={language.code}>
-                  {language.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            onClick={saveTranslationSettings}
-            disabled={settingsSaving}
-            style={{ ...configInputStyle, cursor: 'pointer' }}
-          >
-            {settingsSaving ? 'Saving…' : 'Save settings'}
-          </button>
-          {hasSavedApiKey && (
+    <div className="popup-shell">
+      <aside className="popup-sidebar" aria-label="Navegação principal">
+        <div className="sidebar-mark" aria-hidden="true">M</div>
+        <nav className="sidebar-nav">
+          {navItems.map((item) => (
             <button
-              onClick={removeSavedApiKey}
-              disabled={settingsSaving}
-              style={{ ...configInputStyle, cursor: 'pointer' }}
+              key={item.id}
+              type="button"
+              className={`sidebar-button${activeSection === item.id ? ' active' : ''}`}
+              onClick={() => setActiveSection(item.id)}
+              aria-label={item.label}
+              title={item.label}
             >
-              Remove saved API key
+              <span aria-hidden="true">{item.icon}</span>
             </button>
-          )}
-          {settingsMessage && (
-            <p style={{ fontSize: 11, color: '#555', margin: 0 }}>
-              {settingsMessage}
-            </p>
-          )}
-          <p style={{ fontSize: 10, color: '#666', margin: 0 }}>
-            The key is stored in this extension’s local storage and is not logged.
-          </p>
-        </div>
-      </details>
-      <button
-        onClick={startSelection}
-        style={{
-          width: '100%',
-          padding: 8,
-          background: '#00c8ff',
-          color: '#fff',
-          border: 'none',
-          borderRadius: 6,
-          cursor: 'pointer',
-          fontSize: 13,
-        }}
-      >
-        Select region
-      </button>
-      {capturedImage && (
-        <div style={{ marginTop: 12 }}>
-          <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Last capture</h2>
-          <img
-            src={capturedImage}
-            alt="Captured region"
-            style={{ width: '100%', borderRadius: 4, border: '1px solid #ddd' }}
-          />
-          <div
-            style={{
-              display: 'flex',
-              gap: 6,
-              marginTop: 8,
-            }}
-          >
-            <select
-              aria-label="OCR orientation"
-              value={orientationChoice}
-              disabled={ocrRunning}
-              onChange={(e) => setOrientationChoice(e.target.value as OrientationChoice)}
-              style={selectStyle}
-            >
-              <option value="vertical">Vertical (jpn_vert)</option>
-              <option value="horizontal">Horizontal (jpn)</option>
-              <option value="auto">Auto</option>
-            </select>
-            <select
-              aria-label="OCR preprocessing"
-              value={preprocessMode}
-              disabled={ocrRunning}
-              onChange={(e) => setPreprocessMode(e.target.value as OcrPreprocessMode)}
-              style={selectStyle}
-            >
-              <option value="contrast">Contrast</option>
-              <option value="binarize">Binarize (Otsu)</option>
-              <option value="none">Preprocess: Off</option>
-            </select>
-          </div>
-          <button
-            onClick={runOcr}
-            disabled={ocrRunning}
-            style={{
-              width: '100%',
-              marginTop: 6,
-              padding: 7,
-              background: ocrRunning ? '#94a3b8' : '#111827',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 6,
-              cursor: ocrRunning ? 'wait' : 'pointer',
-              fontSize: 12,
-            }}
-          >
-            {ocrRunning ? 'Running OCR…' : 'Run OCR (JP)'}
-          </button>
-          {ocrProgress && (
-            <p style={{ fontSize: 11, color: '#555', margin: '6px 0 0' }}>
-              {ocrProgress}
-            </p>
-          )}
-          {ocrError && (
-            <p style={{ fontSize: 11, color: '#b91c1c', margin: '6px 0 0' }}>
-              OCR failed: {ocrError}
-            </p>
-          )}
-          {ocrResult && (
-            <div style={{ marginTop: 8 }}>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: '#666',
-                  marginBottom: 4,
-                }}
-              >
-                {ocrResult.language} · PSM {ocrResult.psm}
-                {ocrMeta
-                  ? ` · ${ocrMeta.scale}x · ${ocrMeta.preprocessMode}${ocrMeta.inverted ? ' · inv' : ''}`
-                  : ''}
-                {` · ${ocrResult.durationMs}ms · conf ${ocrResult.confidence.toFixed(0)}%`}
+          ))}
+        </nav>
+      </aside>
+
+      <main className="popup-main">
+        {activeSection === 'home' && (
+          <>
+            <header className="popup-header">
+              <div>
+                <p className="eyebrow">Manga Translator</p>
+                <h1>Painel principal</h1>
               </div>
-              <pre
-                style={{
-                  margin: 0,
-                  padding: 8,
-                  fontSize: 13,
-                  lineHeight: 1.4,
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 4,
-                  fontFamily:
-                    '"Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif',
-                  maxHeight: 140,
-                  overflowY: 'auto',
-                }}
-              >
-                {ocrResult.text || '(no text detected)'}
-              </pre>
-              <button
-                onClick={runTranslation}
-                disabled={translationRunning}
-                style={{
-                  width: '100%',
-                  marginTop: 6,
-                  padding: 7,
-                  background: translationRunning ? '#94a3b8' : '#0369a1',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: 6,
-                  cursor: translationRunning ? 'wait' : 'pointer',
-                  fontSize: 12,
-                }}
-              >
-                {translationRunning
-                  ? 'Translating…'
-                  : `Translate to ${
-                      TRANSLATION_TARGET_LANGUAGES.find(
-                        (language) => language.code === translationConfig.targetLang
-                      )?.label ?? translationConfig.targetLang
-                    }`}
+              <span className={`status-pill${capturedImage ? ' ready' : ''}`}>
+                {capturedImage ? 'Capturado' : 'Aguardando'}
+              </span>
+            </header>
+            <section className="welcome-card">
+              <div>
+                <p className="card-kicker">Fluxo rápido</p>
+                <h2>Selecione, reconheça e traduza</h2>
+                <p>{status}</p>
+              </div>
+              <button type="button" className="primary-button" onClick={startSelection}>
+                Selecionar região
               </button>
-              {translationError && (
-                <p style={{ fontSize: 11, color: '#b91c1c', margin: '6px 0 0' }}>
-                  Translation failed: {translationError}
-                </p>
-              )}
-              {translatedText && (
-                <pre
-                  style={{
-                    margin: '6px 0 0',
-                    padding: 8,
-                    fontSize: 13,
-                    lineHeight: 1.4,
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                    background: '#eff6ff',
-                    border: '1px solid #bfdbfe',
-                    borderRadius: 4,
-                    maxHeight: 140,
-                    overflowY: 'auto',
-                  }}
-                >
-                  {translatedText}
-                </pre>
-              )}
+            </section>
+            <div className="step-grid">
+              <button type="button" className="step-card" onClick={() => setActiveSection('capture')}>
+                <span>01</span><strong>Captura</strong><small>{capturedImage ? 'Imagem pronta' : 'Selecionar página'}</small>
+              </button>
+              <button type="button" className="step-card" onClick={() => setActiveSection('ocr')}>
+                <span>02</span><strong>OCR</strong><small>{ocrResult ? `${ocrResult.text.length} caracteres` : 'Reconhecer texto'}</small>
+              </button>
+              <button type="button" className="step-card" onClick={() => setActiveSection('translation')}>
+                <span>03</span><strong>Tradução</strong><small>{translatedText ? 'Resultado disponível' : 'Traduzir texto'}</small>
+              </button>
             </div>
-          )}
-        </div>
-      )}
+          </>
+        )}
+
+        {activeSection === 'capture' && (
+          <>
+            <header className="popup-header">
+              <div><p className="eyebrow">Fluxo 01</p><h1>Captura</h1></div>
+            </header>
+            <section className="panel-card">
+              <div className="capture-preview">
+                {capturedImage ? (
+                  <img src={capturedImage} alt="Região capturada" />
+                ) : (
+                  <div className="capture-empty"><span>▧</span><p>Selecione uma região na página</p></div>
+                )}
+              </div>
+              <button type="button" className="primary-button" onClick={startSelection}>
+                {capturedImage ? 'Selecionar nova região' : 'Selecionar região'}
+              </button>
+              {capturedSize && (
+                <p className="capture-meta">{capturedSize.width} × {capturedSize.height} px</p>
+              )}
+            </section>
+          </>
+        )}
+
+        {activeSection === 'ocr' && (
+          <>
+            <header className="popup-header">
+              <div><p className="eyebrow">Fluxo 02</p><h1>Reconhecimento</h1></div>
+            </header>
+            {capturedImage ? (
+              <div className="settings-content">
+                <section className="setting-block">
+                  <div className="setting-heading"><strong>Orientação</strong><span>Reconhecimento japonês</span></div>
+                  <div className="segmented-control">
+                    {(['vertical', 'horizontal', 'auto'] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className={orientationChoice === option ? 'selected' : ''}
+                        onClick={() => setOrientationChoice(option)}
+                        disabled={ocrRunning}
+                      >
+                        {option === 'vertical' ? 'Vertical' : option === 'horizontal' ? 'Horizontal' : 'Auto'}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section className="setting-block">
+                  <div className="setting-heading"><strong>Pré-processamento</strong><span>Melhorar contraste da imagem</span></div>
+                  <div className="segmented-control">
+                    {(['contrast', 'binarize', 'none'] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className={preprocessMode === option ? 'selected' : ''}
+                        onClick={() => setPreprocessMode(option)}
+                        disabled={ocrRunning}
+                      >
+                        {option === 'contrast' ? 'Contraste' : option === 'binarize' ? 'Binarizar' : 'Original'}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <button type="button" className="primary-button full-button" onClick={runOcr} disabled={ocrRunning}>
+                  {ocrRunning ? 'Executando OCR…' : 'Executar OCR'}
+                </button>
+                {ocrProgress && <p className="notice">{ocrProgress}</p>}
+                {ocrError && <p className="notice error">{ocrError}</p>}
+                {ocrResult && (
+                  <section className="text-card">
+                    <div className="text-card-heading">
+                      <div>
+                        <strong>Texto original</strong>
+                        <small>
+                          {ocrResult.language} · {ocrResult.confidence.toFixed(0)}%
+                          {ocrMeta
+                            ? ` · ${ocrMeta.scale}x · ${ocrMeta.preprocessMode}${ocrMeta.inverted ? ' · invertida' : ''}`
+                            : ''}
+                        </small>
+                      </div>
+                      <button type="button" className="copy-button" onClick={() => void copyText(ocrResult.text, 'original')} disabled={!ocrResult.text}>Copiar</button>
+                    </div>
+                    <textarea
+                      aria-label="Texto reconhecido"
+                      value={ocrResult.text}
+                      onChange={(event) => {
+                        const text = event.target.value;
+                        setOcrResult((current) => current ? { ...current, text } : current);
+                        setTranslatedText(null);
+                        setFuriganaText(null);
+                        setTranslationError(null);
+                        void showResultsOnPage({
+                          originalText: text,
+                          furiganaText: '',
+                          translatedText: '',
+                          targetLang: translationConfig.targetLang,
+                          status: 'edited',
+                        });
+                      }}
+                    />
+                  </section>
+                )}
+                {copyMessage && <p className="notice" role="status">{copyMessage}</p>}
+              </div>
+            ) : (
+              <section className="empty-card"><span>▧</span><h2>Nenhuma captura disponível</h2><p>Selecione uma região antes de executar o OCR.</p><button type="button" className="primary-button" onClick={() => setActiveSection('capture')}>Ir para captura</button></section>
+            )}
+          </>
+        )}
+
+        {activeSection === 'translation' && (
+          <>
+            <header className="popup-header">
+              <div><p className="eyebrow">Fluxo 03</p><h1>Tradução</h1></div>
+            </header>
+            {ocrResult ? (
+              <div className="settings-content">
+                <section className="setting-block">
+                  <div className="setting-heading"><strong>Idioma de destino</strong><span>Saída da tradução</span></div>
+                  <select
+                    className="full-select"
+                    aria-label="Target language"
+                    value={translationConfig.targetLang}
+                    onChange={(event) => setTranslationConfig({ ...translationConfig, targetLang: event.target.value as TranslationConfig['targetLang'] })}
+                  >
+                    {TRANSLATION_TARGET_LANGUAGES.map((language) => (
+                      <option key={language.code} value={language.code}>{language.label}</option>
+                    ))}
+                  </select>
+                </section>
+                <button type="button" className="primary-button full-button" onClick={runTranslation} disabled={translationRunning}>
+                  {translationRunning ? 'Traduzindo…' : 'Traduzir texto'}
+                </button>
+                {translationError && <p className="notice error">{translationError}</p>}
+                {furiganaText && <section className="text-card furigana-card"><div className="text-card-heading"><strong>Furigana automático</strong></div><pre>{furiganaText}</pre></section>}
+                {translatedText && (
+                  <section className="text-card translation-card">
+                    <div className="text-card-heading"><strong>Tradução</strong><button type="button" className="copy-button" onClick={() => void copyText(translatedText, 'tradução')}>Copiar</button></div>
+                    <pre>{translatedText}</pre>
+                  </section>
+                )}
+                {copyMessage && <p className="notice" role="status">{copyMessage}</p>}
+              </div>
+            ) : (
+              <section className="empty-card"><span>◫</span><h2>Texto não reconhecido</h2><p>Execute o OCR antes de iniciar a tradução.</p><button type="button" className="primary-button" onClick={() => setActiveSection('ocr')}>Ir para OCR</button></section>
+            )}
+          </>
+        )}
+
+        {activeSection === 'settings' && (
+          <>
+            <header className="popup-header">
+              <div><p className="eyebrow">Preferências</p><h1>Configurações</h1></div>
+              <span className={`status-pill${hasSavedApiKey ? ' ready' : ''}`}>{hasSavedApiKey ? 'Chave salva' : 'Sem chave'}</span>
+            </header>
+            <div className="settings-content">
+              <section className="setting-block">
+                <div className="setting-heading"><strong>Conexão da API</strong><span>Endpoint OpenAI-compatible</span></div>
+                <label className="field-label">Local API endpoint<input aria-label="Local API endpoint" type="url" value={translationConfig.endpoint} onChange={(event) => setTranslationConfig({ ...translationConfig, endpoint: event.target.value })} /></label>
+              </section>
+              <section className="setting-block">
+                <div className="setting-heading"><strong>Modelo</strong><span>Seleção para tradução</span></div>
+                {availableModels.length > 0 ? (
+                  <select
+                    className="full-select"
+                    aria-label="Model ID"
+                    value={availableModels.includes(translationConfig.model) ? translationConfig.model : ''}
+                    onChange={async (event) => {
+                      const model = event.target.value;
+                      setTranslationConfig({ ...translationConfig, model });
+                      try {
+                        const current = await getSettings();
+                        await saveSettings({ translation: { ...current.translation, ...translationConfig, model, apiKey: apiKeyInput.trim() || current.translation.apiKey } });
+                        setModelsMessage(`Selected model "${model}" and saved it locally.`);
+                      } catch { setModelsMessage('Could not persist the selected model.'); }
+                    }}
+                  >
+                    {!availableModels.includes(translationConfig.model) && <option value="" disabled>Selecione um modelo</option>}
+                    {availableModels.map((model) => <option key={model} value={model}>{model}</option>)}
+                  </select>
+                ) : (
+                  <label className="field-label">Model ID<input aria-label="Model ID" value={translationConfig.model} onChange={(event) => setTranslationConfig({ ...translationConfig, model: event.target.value })} /></label>
+                )}
+                <button type="button" className="secondary-button" onClick={discoverModels} disabled={modelsLoading || settingsSaving}>{modelsLoading ? 'Descobrindo…' : 'Descobrir modelos'}</button>
+                {modelsMessage && <p className="notice">{modelsMessage}</p>}
+              </section>
+              <section className="setting-block">
+                <div className="setting-heading"><strong>Acesso seguro</strong><span>A chave fica apenas no storage local</span></div>
+                <label className="field-label">API key<input aria-label="API key" type="password" autoComplete="new-password" value={apiKeyInput} placeholder={hasSavedApiKey ? 'Salvar nova chave' : 'Inserir chave'} onChange={(event) => setApiKeyInput(event.target.value)} /></label>
+              </section>
+              <div className="settings-actions">
+                {hasSavedApiKey && <button type="button" className="danger-button" onClick={removeSavedApiKey} disabled={settingsSaving}>Remover chave</button>}
+                <button type="button" className="primary-button" onClick={saveTranslationSettings} disabled={settingsSaving}>{settingsSaving ? 'Salvando…' : 'Salvar configurações'}</button>
+              </div>
+              {settingsMessage && <p className="notice" role="status">{settingsMessage}</p>}
+            </div>
+          </>
+        )}
+      </main>
     </div>
   );
 }

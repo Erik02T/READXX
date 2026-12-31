@@ -6,14 +6,17 @@ import {
   validateResultsPayload,
   type ResultsPayload,
 } from "../../src/features/results/ResultsOverlay.ts";
+import { copyTextToClipboard } from "../../src/shared/clipboard.ts";
+import { isTranslationStreamEvent } from "../../src/shared/messages.ts";
 
-describe("ResultsOverlay payload (TSK-022)", () => {
+describe("ResultsOverlay payload (TSK-022/023)", () => {
   it("accepts loading, streaming, complete, and error payloads", () => {
     const statuses: ResultsPayload["status"][] = [
       "loading",
       "streaming",
       "complete",
       "error",
+      "edited",
     ];
 
     for (const status of statuses) {
@@ -53,5 +56,53 @@ describe("ResultsOverlay payload (TSK-022)", () => {
       left: 402,
       top: 292,
     });
+  });
+
+  it("copies text through the Clipboard API", async () => {
+    let copied = "";
+    const result = await copyTextToClipboard("Texto original", {
+      writeText: async (text) => {
+        copied = text;
+      },
+    });
+
+    assert.equal(result, true);
+    assert.equal(copied, "Texto original");
+  });
+
+  it("uses the fallback and rejects empty text", async () => {
+    let fallbackText = "";
+    const result = await copyTextToClipboard("Texto traduzido", undefined, () => {
+      fallbackText = "Texto traduzido";
+      return true;
+    });
+    assert.equal(result, true);
+    assert.equal(fallbackText, "Texto traduzido");
+    assert.equal(await copyTextToClipboard("", undefined, () => true), false);
+  });
+
+  it("validates translation stream events relayed from the content script", () => {
+    assert.equal(
+      isTranslationStreamEvent({
+        type: "TRANSLATION_CHUNK",
+        text: "translated chunk",
+      }),
+      true
+    );
+    assert.equal(
+      isTranslationStreamEvent({
+        type: "TRANSLATION_ERROR",
+        error: "Public error",
+        code: "request-failed",
+      }),
+      true
+    );
+    assert.equal(
+      isTranslationStreamEvent({
+        type: "TRANSLATION_CHUNK",
+        text: 42,
+      }),
+      false
+    );
   });
 });

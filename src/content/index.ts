@@ -10,19 +10,239 @@ import {
   SelectionStateMachine,
   type SelectionCancelReason,
 } from "../features/selection";
+import { normalizeOcrText } from "../features/ocr";
 import type {
   CancelSelectionResponse,
   CaptureRegionResponse,
+  OcrProgressMessage,
+  OcrResultMessage,
   StartSelectionResponse,
+  TranslationStreamEvent,
 } from "../shared/messages";
+import { isTranslationStreamEvent } from "../shared/messages";
 import type { FlowStatusRecord } from "../shared/types";
 import {
   ResultsOverlay,
+  type ResultsOcrOptions,
   validateResultsPayload,
 } from "../features/results";
+import { isTranslationTargetLang } from "../shared/translationLanguages";
 
 let activeCaptureId = 0;
-const resultsOverlay = new ResultsOverlay();
+let activeOcrGeneration = 0;
+let activeTranslationPort: chrome.runtime.Port | null = null;
+let activeTranslationFinished = false;
+let activeTranslationOriginal = "";
+let activeTranslationTargetLang = "";
+let activeTranslatedText = "";
+let activeFuriganaText = "";
+let activeCapturedImage: string | null = null;
+let activeCaptureDimensions: { width: number; height: number } | null = null;
+const resultsOverlay = new ResultsOverlay((text) => {
+  activeTranslationOriginal = text;
+  activeTranslatedText = "";
+  activeFuriganaText = "";
+  void chrome.runtime.sendMessage({
+    type: "UPDATE_RECOGNIZED_TEXT",
+    text,
+  });
+}, () => {
+  startPageSelection();
+}, (options) => {
+  void runPageOcr(options);
+}, (text, targetLang) => {
+  if (!startTranslation(text, targetLang)) {
+    resultsOverlay.setActionError(
+      "A translation is already running. Wait for it to finish first."
+    );
+  }
+}, (targetLang) => {
+  if (!isTranslationTargetLang(targetLang)) return;
+  activeTranslationTargetLang = targetLang;
+  // Persist via the Service Worker so the API key never reaches the page
+  // (SEC-001 / TSK-026). The content script only carries the language code.
+  void chrome.runtime
+    .sendMessage({ type: "SET_TRANSLATION_TARGET", targetLang })
+    .catch(() => {
+      // Persistence is best-effort; the in-page select still drives translation.
+    });
+});
+
+function showTranslationState(
+  status: "loading" | "streaming" | "complete" | "error",
+  error?: string
+): void {
+  resultsOverlay.show({
+    originalText: activeTranslationOriginal,
+    furiganaText: activeFuriganaText,
+    translatedText: activeTranslatedText,
+    targetLang: activeTranslationTargetLang,
+    status,
+    ...(error ? { error } : {}),
+  });
+}
+
+function forwardTranslationEvent(event: TranslationStreamEvent): void {
+  void chrome.runtime
+    .sendMessage({ type: "TRANSLATION_RESULT_EVENT", event })
+    .catch(() => {
+      // The popup is optional and may have closed while translation continues.
+    });
+}
+
+async function runPageOcr(options: ResultsOcrOptions): Promise<void> {
+    if (!activeCapturedImage) {
+      resultsOverlay.setOcrError("Selecione uma região antes de executar o OCR.");
+      return;
+    }
+
+    const generation = ++activeOcrGeneration;
+    resultsOverlay.setOcrProgress("Preparando OCR…");
+    try {
+      await chrome.runtime.sendMessage({
+        type: "OCR_REQUEST",
+        dataUrl: activeCapturedImage,
+        width: activeCaptureDimensions?.width,
+        height: activeCaptureDimensions?.height,
+        orientation: options.orientation,
+        preprocessMode: options.preprocessMode,
+        generation,
+      });
+      // Progress and the result return via OCR_PROGRESS / OCR_RESULT, handled in
+      // the onMessage listener below.
+    } catch (error) {
+      if (generation !== activeOcrGeneration) return;
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("[MangaTranslator] OCR request failed", { message });
+      resultsOverlay.setOcrError(
+        "Não foi possível iniciar o OCR local. Tente novamente."
+      );
+      return;
+    }
+  }
+
+function handleOcrProgress(event: OcrProgressMessage): void {
+  if (event.generation !== activeOcrGeneration) return;
+  resultsOverlay.setOcrProgress(
+    `${event.status} (${Math.round(event.progress * 100)}%)`
+  );
+}
+
+function handleOcrResult(event: OcrResultMessage): void {
+  if (event.generation !== activeOcrGeneration) return;
+  if (event.ok) {
+    const text = normalizeOcrText(event.text);
+    activeTranslationOriginal = text;
+    activeTranslatedText = "";
+    activeFuriganaText = "";
+    resultsOverlay.setOcrResult(text, event.metadata);
+    void chrome.runtime
+      .sendMessage({ type: "UPDATE_RECOGNIZED_TEXT", text })
+      .catch(() => {
+        // The popup is optional while the page modal owns the OCR flow.
+      });
+    return;
+  }
+  resultsOverlay.setOcrError(event.error);
+}
+
+function startTranslation(text: string, targetLang: string): boolean {
+  if (activeTranslationPort) {
+    // Disconnect any stale port before starting a new translation
+    try {
+      activeTranslationPort.disconnect();
+    } catch {
+      // Ignore disconnect errors
+    }
+    activeTranslationPort = null;
+  }
+
+  activeTranslationOriginal = text;
+    activeTranslationTargetLang = isTranslationTargetLang(targetLang)
+      ? targetLang
+      : activeTranslationTargetLang || "pt-BR";
+  activeTranslatedText = "";
+  activeFuriganaText = "";
+  activeTranslationFinished = false;
+  showTranslationState("loading");
+    resultsOverlay.setTranslationRunning(true);
+
+  let port: chrome.runtime.Port;
+  try {
+    port = chrome.runtime.connect({ name: "translation" });
+  } catch {
+    showTranslationState("error", "The translation connection could not be started.");
+    return false;
+  }
+
+  activeTranslationPort = port;
+  port.onMessage.addListener((message: unknown) => {
+    if (!isTranslationStreamEvent(message)) return;
+
+    switch (message.type) {
+      case "TRANSLATION_PONG":
+        return;
+      case "FURIGANA_COMPLETE":
+        activeFuriganaText = message.furiganaText;
+        showTranslationState("loading");
+        break;
+      case "TRANSLATION_CHUNK":
+        activeTranslatedText += message.text;
+        showTranslationState("streaming");
+        break;
+      case "TRANSLATION_COMPLETE":
+        activeTranslationFinished = true;
+        activeTranslatedText = message.translatedText;
+        showTranslationState("complete");
+        resultsOverlay.setTranslationRunning(false);
+        break;
+      case "TRANSLATION_ERROR":
+        activeTranslationFinished = true;
+        showTranslationState("error", message.error);
+        resultsOverlay.setTranslationRunning(false);
+        break;
+    }
+
+    forwardTranslationEvent(message);
+    if (
+      message.type === "TRANSLATION_COMPLETE" ||
+      message.type === "TRANSLATION_ERROR"
+    ) {
+      port.disconnect();
+    }
+  });
+
+  port.onDisconnect.addListener(() => {
+    activeTranslationPort = null;
+    if (!activeTranslationFinished) {
+      activeTranslationFinished = true;
+      const event: TranslationStreamEvent = {
+        type: "TRANSLATION_ERROR",
+        error: "The translation connection was interrupted.",
+        code: "connection-interrupted",
+      };
+      showTranslationState("error", event.error);
+      resultsOverlay.setTranslationRunning(false);
+      forwardTranslationEvent(event);
+    }
+  });
+
+  try {
+    port.postMessage({
+      type: "TRANSLATE_TEXT",
+      text,
+      targetLang,
+    });
+  } catch {
+    activeTranslationPort = null;
+    showTranslationState("error", "The translation request could not be sent.");
+    resultsOverlay.setTranslationRunning(false);
+    port.disconnect();
+    return false;
+  }
+
+  return true;
+}
 
 function persistFlowState(record: FlowStatusRecord): void {
   try {
@@ -98,6 +318,34 @@ const overlay = new SelectionOverlay({
 
       if (result?.ok) {
         stateMachine.send({ type: "CAPTURE_SUCCESS" });
+        try {
+          const stored = await chrome.storage.local.get("lastCapturedRegion");
+          const region = stored.lastCapturedRegion as
+            | {
+                dataUrl?: unknown;
+                width?: unknown;
+                height?: unknown;
+              }
+            | undefined;
+          if (typeof region?.dataUrl !== "string") {
+            resultsOverlay.setActionError("Captured image data is unavailable.");
+            return;
+          }
+          activeCapturedImage = region.dataUrl;
+          activeCaptureDimensions =
+            typeof region.width === "number" &&
+            Number.isFinite(region.width) &&
+            typeof region.height === "number" &&
+            Number.isFinite(region.height)
+              ? { width: region.width, height: region.height }
+              : null;
+          activeTranslationOriginal = "";
+          activeTranslatedText = "";
+          activeFuriganaText = "";
+          resultsOverlay.showCapture(activeCapturedImage);
+        } catch {
+          resultsOverlay.setActionError("Could not load the captured image.");
+        }
       } else {
         const error = result?.error ?? "capture failed";
         stateMachine.send({ type: "CAPTURE_ERROR", error });
@@ -136,33 +384,47 @@ const overlay = new SelectionOverlay({
   },
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "START_SELECTION") {
-    const current = stateMachine.getState();
-    if (current === "CAPTURING") {
-      const response: StartSelectionResponse = { ok: false, status: "busy" };
-      sendResponse(response);
-      return false;
-    }
-    if (current === "SELECTING" || overlay.isSelecting()) {
-      const response: StartSelectionResponse = {
-        ok: true,
-        status: "already_selecting",
-      };
-      sendResponse(response);
-      return false;
-    }
+function startPageSelection(): StartSelectionResponse {
+  const current = stateMachine.getState();
+  if (current === "CAPTURING") {
+    return { ok: false, status: "busy" };
+  }
+  if (current === "SELECTING" || overlay.isSelecting()) {
+    return { ok: true, status: "already_selecting" };
+  }
 
-    stateMachine.send({ type: "START_SELECTION" });
-    const started = overlay.startSelection();
-    if (!started) {
-      stateMachine.reset();
+  stateMachine.send({ type: "START_SELECTION" });
+  const started = overlay.startSelection();
+  if (!started) {
+    stateMachine.reset();
+  }
+  return {
+    ok: true,
+    status: started ? "selecting" : "already_selecting",
+  };
+}
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "START_TRANSLATION") {
+    if (
+      typeof message.text !== "string" ||
+      !message.text.trim() ||
+      typeof message.targetLang !== "string"
+    ) {
+      sendResponse({ ok: false, error: "invalid-translation-request" });
+      return false;
     }
-    const response: StartSelectionResponse = {
-      ok: true,
-      status: started ? "selecting" : "already_selecting",
-    };
-    sendResponse(response);
+    const started = startTranslation(message.text, message.targetLang);
+    sendResponse(
+      started
+        ? { ok: true }
+        : { ok: false, error: "translation-already-running" }
+    );
+    return false;
+  }
+
+  if (message?.type === "START_SELECTION") {
+    sendResponse(startPageSelection());
     return false;
   }
 
@@ -200,5 +462,81 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return false;
   }
 
+  if (message?.type === "OCR_PROGRESS") {
+    if (
+      typeof message.generation === "number" &&
+      typeof message.status === "string" &&
+      typeof message.progress === "number"
+    ) {
+      handleOcrProgress(message as OcrProgressMessage);
+    }
+    return false;
+  }
+
+  if (message?.type === "OCR_RESULT") {
+    if (typeof message.generation === "number" && typeof message.ok === "boolean") {
+      handleOcrResult(message as OcrResultMessage);
+    }
+    return false;
+  }
+
   return false;
 });
+
+void chrome.runtime
+  .sendMessage({ type: "GET_TRANSLATION_TARGET" })
+  .then((response: unknown) => {
+    if (
+      !response ||
+      typeof response !== "object" ||
+      (response as { ok?: unknown }).ok !== true ||
+      typeof (response as { targetLang?: unknown }).targetLang !== "string"
+    ) {
+      return;
+    }
+    const targetLang = (response as { targetLang: string }).targetLang;
+    if (!isTranslationTargetLang(targetLang)) return;
+    activeTranslationTargetLang = targetLang;
+    resultsOverlay.setTargetLanguage(targetLang);
+  })
+  .catch((error: unknown) => {
+    console.error("[MangaTranslator] could not load target language", {
+      error: error instanceof Error ? error.message : "unknown",
+    });
+  });
+
+// Restore the last captured region so OCR and translation stay available in
+// the in-page modal without reopening the popup. The panel stays hidden; the
+// nav rail exposes it on demand.
+void (async () => {
+  try {
+    const stored = await chrome.storage.local.get("lastCapturedRegion");
+    const region = stored.lastCapturedRegion as
+      | { dataUrl?: unknown; width?: unknown; height?: unknown }
+      | undefined;
+    if (
+      typeof region?.dataUrl !== "string" ||
+      !region.dataUrl.startsWith("data:image/")
+    ) {
+      return;
+    }
+    activeCapturedImage = region.dataUrl;
+    activeCaptureDimensions =
+      typeof region.width === "number" &&
+      Number.isFinite(region.width) &&
+      region.width > 0 &&
+      typeof region.height === "number" &&
+      Number.isFinite(region.height) &&
+      region.height > 0
+        ? { width: region.width, height: region.height }
+        : null;
+    resultsOverlay.attachCaptureImage(
+      activeCapturedImage,
+      "Última região restaurada. Execute o OCR ou selecione uma nova."
+    );
+    resultsOverlay.hide();
+  } catch {
+    // Best-effort restore; storage read can fail when the extension context
+    // is invalidated (extension reloaded).
+  }
+})();

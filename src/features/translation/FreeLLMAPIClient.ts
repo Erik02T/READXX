@@ -5,7 +5,10 @@ import {
   type TranslationOptions,
   type TranslationTargetLang,
 } from "./types.ts";
-import { buildTranslationSystemPrompt } from "./prompts.ts";
+import {
+  buildFuriganaSystemPrompt,
+  buildTranslationSystemPrompt,
+} from "./prompts.ts";
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 
@@ -118,6 +121,87 @@ export class HttpFreeLLMAPIClient implements FreeLLMAPIClient {
       config.timeoutMs,
       options
     );
+  }
+
+  async generateFurigana(
+    text: string,
+    options: TranslationOptions = {}
+  ): Promise<string> {
+    const normalizedText = text.trim();
+    if (!normalizedText) {
+      throw new FreeLLMAPIError(
+        "invalid-config",
+        "The text to annotate is empty."
+      );
+    }
+
+    const config = this.validateConfig();
+    if (!config.model) {
+      throw new FreeLLMAPIError(
+        "missing-model",
+        "No translation model is configured."
+      );
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      config.timeoutMs
+    );
+    const abortFromCaller = () => controller.abort();
+    if (options.signal?.aborted) {
+      controller.abort();
+    } else {
+      options.signal?.addEventListener("abort", abortFromCaller, {
+        once: true,
+      });
+    }
+
+    try {
+      const body = await this.requestJson(
+        `${config.endpoint}/chat/completions`,
+        {
+          method: "POST",
+          headers: {
+            ...this.buildHeaders(config),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: config.model,
+            messages: [
+              {
+                role: "system",
+                content: buildFuriganaSystemPrompt(),
+              },
+              { role: "user", content: normalizedText },
+            ],
+            temperature: 0.2,
+            stream: false,
+          }),
+        },
+        config.timeoutMs
+      );
+      const furiganaText =
+        body.choices?.[0]?.message?.content;
+      if (typeof furiganaText !== "string" || !furiganaText.trim()) {
+        throw new FreeLLMAPIError(
+          "invalid-response",
+          "The furigana response was empty."
+        );
+      }
+      return furiganaText.trim();
+    } catch (error) {
+      if (options.signal?.aborted || controller.signal.aborted) {
+        throw new FreeLLMAPIError(
+          "network",
+          "The furigana request was cancelled."
+        );
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+      options.signal?.removeEventListener("abort", abortFromCaller);
+    }
   }
 
   async testConnection(): Promise<boolean> {

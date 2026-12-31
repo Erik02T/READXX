@@ -92,6 +92,11 @@ export default defineConfig({
   plugins: [
     webExtension({
       manifest: "manifest.json",
+      // The offscreen document is not referenced by any manifest field (it is
+      // created at runtime via chrome.offscreen), so register its HTML page as an
+      // extra build input. It is built as a module entry (like the popup), so the
+      // OCR Web Worker and Tesseract WASM resolve against the extension origin.
+      additionalInputs: ["offscreen/offscreen.html"],
       htmlViteConfig: {
         plugins: [react()],
       },

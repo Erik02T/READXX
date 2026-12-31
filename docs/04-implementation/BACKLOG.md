@@ -18,6 +18,7 @@
 | E03 — Motor OCR | OCR JP local homologado | TSK-011..015 | MLS-04 |
 | E04 — Tradução | FreeLLMAPI funcional com falhas | TSK-016..021 | MLS-05 |
 | E05 — Interface Resultados | Exibição + edição + cópia | TSK-022..024 | MLS-06 |
+| E05b — OCR no modal | OCR + tradução executáveis no painel flutuante | TSK-033 | MLS-06 |
 | E06 — Config & Segurança | Persistência + proteção de credencial | TSK-025..027 | MLS-06 |
 | E07 — QA & Entrega | Homologação integral + pacote | TSK-028..032 | MLS-07 |
 
@@ -49,8 +50,8 @@
 | TSK-020 | Feature | Tratamento de falhas: API down, chave inválida, modelo ausente | FR-015; SEC-001 | AC-12/13/14 | E04 | Must | 2–3h | **Done (Opera GX - validada)** | TSK-016 | TSK-016 | eriks | API down, chave inválida e modelo ausente validados no Opera GX; mensagens claras sem vazamento da chave |
 | TSK-021 | Feature | Validação do prompt: sem interpolação insegura de conteúdo | BR-005; SEC-003 | AC-09 | E04 | Must | 0.5h | **Done** | TSK-018 | TSK-018 | eriks | Builder com idioma alvo validado em runtime; OCR isolado em mensagem `user`; testes de prompt seguro; 15/15 PASS |
 | TSK-022 | Feature | Exibir texto original e tradução em painel flutuante | FR-007/012 | AC-08/09 | E05 | Must | 3–4h | **Done (Opera GX - validação manual)** | TSK-011 (texto) + TSK-016 (tradução) | TSK-011, TSK-016 | eriks | Painel visível com original + tradução; arrastável pela barra superior; fluxo de seleção/OCR/tradução confirmado |
-| TSK-023 | Feature | Edição do texto reconhecido (preservar alteração até tradução) | FR-008 | AC-08 | E05 | Must | 1–2h | Backlog | TSK-022 | TSK-022 | eriks | Valor editado enviado à API |
-| TSK-024 | Feature | Botão copiar original e copiar traduzido | FR-013 | AC-17 | E05 | Must | 0.5–1h | Backlog | TSK-022 | TSK-022 | eriks | Texto na área de transferência confere |
+| TSK-023 | Feature | Edição do texto reconhecido (preservar alteração até tradução) | FR-008 | AC-08 | E05 | Must | 1–2h | **Done (Opera GX - validação manual)** | TSK-022 | TSK-022 | eriks | Textarea editável no popup e painel; edição preservada no estado OCR; valor editado enviado pela API; inferência automática e exibição de leituras ausentes; validação manual confirmada; `poc/opera/TSK-023.md` |
+| TSK-024 | Feature | Botão copiar original e copiar traduzido | FR-013 | AC-17 | E05 | Must | 0.5–1h | **Done (Opera GX - validada pelo usuário)** | TSK-022 | TSK-022 | eriks | Botões no popup e painel; Clipboard API com fallback `execCommand`; feedback de sucesso/erro; testes unitários; conteúdo original e tradução confirmados manualmente |
 | TSK-025 | Feature | Persistir configurações em chrome.storage.local (endpoint, chave, modelo, idioma, preferências OCR) | DR-001; IR-003; FR-014 | AC-15 | E06 | Must | 2–3h | Backlog | TSK-016 | TSK-016 | eriks | Valores restaurados após reinício |
 | TSK-026 | Security | Restringir acesso à chave ao contexto privilegiado (SW/página); nunca no content script | SEC-001; NFR-SEC-001; CST-005 | AC-13 | E06 | Must | 1–2h | Backlog | TSK-016 + TSK-025 | TSK-016, TSK-025 | eriks | Inspeção: chave ausente em content script |
 | TSK-027 | Security | Auditoria de permissões manifest + CSP (menor privilégio, sem all_urls) | SEC-002/003/004 | AC-13 | E06 | Must | 1h | Backlog | TSK-005 | TSK-005 | eriks | Manifest sem permissões supérfluas |
@@ -59,6 +60,7 @@
 | TSK-030 | Testing | Benchmark OCR (tempo por imagem, não bloqueia UI) | NFR-PERF-001 | AC-05 | E07 | Must | 1h | Backlog | TSK-013 | TSK-013 | eriks | Relatório de tempo |
 | TSK-031 | Security | Auditoria de segurança completa (inspeção + demonstração) | SEC-001..005; NFR-SEC-001 | AC-13 | E07 | Must | 1–2h | Backlog | TSK-026, TSK-027 | TSK-026, TSK-027 | eriks | Relatório de auditoria |
 | TSK-032 | Documentation | Empacotar extensão + documentação de instalação | DoD (SRS §5.2) | AC-01 | E07 | Must | 1–2h | Backlog | TSK-028 | TSK-028 | eriks | ZIP + README de instalação |
+| TSK-033 | Feature | Executar OCR + tradução direto no painel flutuante via documento offscreen (sem abrir o popup) | FR-005/009; NFR-PERF-001; SEC-001; BR-001 | AC-05/08/09 | E05b | Should | 2–4h | **Done (build + testes; validação manual Opera pendente)** | TSK-013 (worker OCR) + TSK-022 (painel) | TSK-013, TSK-022 | eriks | `src/offscreen/` (página + executor), `chrome.offscreen` no SW, `OCR_REQUEST/OCR_RUN/OCR_PROGRESS/OCR_RESULT` em `src/shared/messages.ts`, content script sem worker local; `+ "offscreen"` em manifest; `additionalInputs` no vite; `tsc --noEmit` 0 erros; testes 80/80; `npm run build` PASS; `dist/offscreen/offscreen.js` resolve `OcrWorker` via `import.meta.url` (origem da extensão) |
 
 ---
 

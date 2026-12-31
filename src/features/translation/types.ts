@@ -45,6 +45,7 @@ export interface FreeLLMAPIClient {
   readonly name: "FreeLLMAPIClient";
   setConfig(config: FreeLLMAPIConfig): void;
   listModels(): Promise<string[]>;
+  generateFurigana(text: string, options?: TranslationOptions): Promise<string>;
   translate(
     text: string,
     targetLang: TranslationTargetLang,

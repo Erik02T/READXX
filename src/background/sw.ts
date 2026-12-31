@@ -8,20 +8,36 @@ import type {
   CaptureRegionResponse,
   TranslationStreamEvent,
   TranslationModelsResponse,
+  SetTranslationTargetResponse,
+  OcrProgressMessage,
+  OcrResultMessage,
 } from "../shared/messages";
 import { createFreeLLMAPIClient, FreeLLMAPIError } from "../features/translation";
-import { getSettings } from "../shared/storage";
+import { getSettings, saveSettings } from "../shared/storage";
 import { isTranslationTargetLang } from "../shared/translationLanguages";
+import type {
+  OcrRequestMessage,
+  OcrRunMessage,
+} from "../shared/messages";
 
 chrome.runtime.onInstalled.addListener(() => {
   console.info("[MangaTranslator] service worker started");
 });
 
+// Track the tab that initiated the current OCR request to forward progress/results
+let activeOcrTabId: number | null = null;
+
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== "translation") return;
+  const isExtensionPage = port.sender?.url?.startsWith(
+    chrome.runtime.getURL("")
+  );
+  const isExtensionContentScript =
+    port.sender?.id === chrome.runtime.id &&
+    Number.isInteger(port.sender.tab?.id);
   if (
     port.sender?.id !== chrome.runtime.id ||
-    !port.sender.url?.startsWith(chrome.runtime.getURL(""))
+    (!isExtensionPage && !isExtensionContentScript)
   ) {
     port.disconnect();
     return;
@@ -51,33 +67,68 @@ chrome.runtime.onConnect.addListener((port) => {
       }
     };
 
-    handleTranslation(
-      typeof message.text === "string" ? message.text : "",
-      typeof message.targetLang === "string" ? message.targetLang : "",
-      (text) => sendEvent({ type: "TRANSLATION_CHUNK", text }),
+    const sourceText =
+      typeof message.text === "string" ? message.text : "";
+    const targetLang =
+      typeof message.targetLang === "string" ? message.targetLang : "";
+
+    void handleFuriganaAndTranslation(
+      sourceText,
+      targetLang,
+      sendEvent,
       abortController.signal
-    )
-      .then((translatedText) =>
-        sendEvent({ type: "TRANSLATION_COMPLETE", translatedText })
-      )
-      .catch((error) => {
-        if (disconnected) return;
-        const publicMessage =
-          error instanceof FreeLLMAPIError
-            ? error.publicMessage
-            : "The translation request failed.";
-        sendEvent({
-          type: "TRANSLATION_ERROR",
-          error: publicMessage,
-          code:
-            error instanceof FreeLLMAPIError ? error.code : "unknown",
-        });
-      })
-      .finally(() => port.onDisconnect.removeListener(onDisconnect));
+    ).finally(() => port.onDisconnect.removeListener(onDisconnect));
   });
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "GET_TRANSLATION_TARGET") {
+    getSettings()
+      .then(({ translation }) => {
+        sendResponse({
+          ok: true,
+          targetLang: translation.targetLang,
+        });
+      })
+      .catch(() => {
+        sendResponse({
+          ok: false,
+          error: "Could not load the saved translation language.",
+        });
+      });
+    return true;
+  }
+
+  if (message?.type === "SET_TRANSLATION_TARGET") {
+    const requested = message.targetLang;
+    if (!isTranslationTargetLang(requested)) {
+      const response: SetTranslationTargetResponse = {
+        ok: false,
+        error: "Invalid translation target language.",
+      };
+      sendResponse(response);
+      return false;
+    }
+    getSettings()
+      .then((current) =>
+        saveSettings({
+          translation: { ...current.translation, targetLang: requested },
+        })
+      )
+      .then(() => {
+        const response: SetTranslationTargetResponse = { ok: true };
+        sendResponse(response);
+      })
+      .catch(() => {
+        const response: SetTranslationTargetResponse = {
+          ok: false,
+          error: "Could not save the translation target language.",
+        };
+        sendResponse(response);
+      });
+    return true;
+  }
+
   if (message?.type === "LIST_TRANSLATION_MODELS") {
     handleModelDiscovery()
       .then((result) => sendResponse(result))
@@ -89,6 +140,40 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse(response);
       });
     return true;
+  }
+
+  if (message?.type === "OCR_REQUEST") {
+    // The offscreen document (extension origin) runs the local OCR engine; the
+    // SW is the only context that may create it, so it brokers the request.
+    // The captured image stays local — only text comes back (BR-001 / SEC-001).
+    void handleOcrRequest(message as OcrRequestMessage, sender.tab?.id);
+    return false;
+  }
+
+  // Forward OCR progress and result messages from offscreen to the requesting tab
+  if (message?.type === "OCR_PROGRESS") {
+    if (activeOcrTabId) {
+      void chrome.tabs.sendMessage(activeOcrTabId, message as OcrProgressMessage).catch(() => {
+        // Tab may have been closed; ignore the error.
+      });
+    }
+    return false;
+  }
+
+  if (message?.type === "OCR_RESULT") {
+    if (activeOcrTabId) {
+      void chrome.tabs.sendMessage(activeOcrTabId, message as OcrResultMessage).catch(() => {
+        // Tab may have been closed; ignore the error.
+      });
+    }
+    // Clear the active tab ID after the result is sent
+    activeOcrTabId = null;
+    return false;
+  }
+
+  // OCR_READY is sent by offscreen to signal it's loaded; no forwarding needed
+  if (message?.type === "OCR_READY") {
+    return false;
   }
 
   if (message?.type !== "CAPTURE_REGION") return false;
@@ -162,6 +247,64 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
+async function handleOcrRequest(request: OcrRequestMessage, tabId?: number): Promise<void> {
+  if (
+    !request ||
+    typeof request.dataUrl !== "string" ||
+    !request.dataUrl.startsWith("data:image/") ||
+    typeof request.generation !== "number"
+  ) {
+    return;
+  }
+
+  // Store the tab ID so we can forward progress/results back to the correct tab
+  activeOcrTabId = tabId ?? null;
+
+  const run: OcrRunMessage = {
+    type: "OCR_RUN",
+    dataUrl: request.dataUrl,
+    ...(typeof request.width === "number" ? { width: request.width } : {}),
+    ...(typeof request.height === "number" ? { height: request.height } : {}),
+    orientation: request.orientation,
+    preprocessMode: request.preprocessMode,
+    generation: request.generation,
+  };
+
+  try {
+    await ensureOffscreenDocument();
+  } catch (error) {
+    console.error("[MangaTranslator] could not start the OCR offscreen document", error);
+    return;
+  }
+
+  // Buffer OCR_RUN delivery with a short timeout so the offscreen module has
+  // time to finish loading and register its onMessage listener. Without this
+  // createDocument resolves on initial page load, and OCR_RUN can be silently
+  // dropped if the listener hasn't been set up yet.
+  setTimeout(() => {
+    void chrome.runtime.sendMessage(run).catch(() => {
+      // Offscreen doc may have been closed between runs; swallow the error.
+    });
+  }, 60);
+}
+
+
+/**
+ * Idempotently create the OCR offscreen document if it is not already running.
+ * `chrome.offscreen` is a no-op when one already exists, so we gate on
+ * `hasDocument()` first and treat that as the authoritative check.
+ */
+async function ensureOffscreenDocument(): Promise<void> {
+  const has = await chrome.offscreen.hasDocument();
+  if (has) return;
+  await chrome.offscreen.createDocument({
+    url: "offscreen/offscreen.html",
+    reasons: [chrome.offscreen.Reason.WORKERS],
+    justification:
+      "Run the reusable local Tesseract OCR Web Worker for captured regions",
+  });
+}
+
 async function handleModelDiscovery(): Promise<TranslationModelsResponse> {
   const settings = await getSettings();
   const client = createFreeLLMAPIClient({
@@ -177,24 +320,106 @@ async function handleModelDiscovery(): Promise<TranslationModelsResponse> {
   };
 }
 
-async function handleTranslation(
-  text: string,
+async function handleFuriganaAndTranslation(
+  sourceText: string,
   requestedTargetLang: string,
-  onChunk: (text: string) => void,
+  sendEvent: (event: TranslationStreamEvent) => void,
   signal: AbortSignal
-): Promise<string> {
-  const settings = await getSettings();
-  const targetLang = isTranslationTargetLang(requestedTargetLang)
-    ? requestedTargetLang
-    : settings.translation.targetLang;
+): Promise<void> {
+  try {
+    const settings = await getSettings();
 
-  const client = createFreeLLMAPIClient({
-    endpoint: settings.translation.endpoint,
-    apiKey: settings.translation.apiKey,
-    model: settings.translation.model,
-  });
+    // Check if API key is configured before attempting to connect
+    if (!settings.translation.apiKey || !settings.translation.apiKey.trim()) {
+      sendEvent({
+        type: "TRANSLATION_ERROR",
+        error: "A chave da API FreeLLMAPI não está configurada. Abra o popup para configurar o endpoint, a chave e o modelo.",
+        code: "missing-api-key",
+      });
+      return;
+    }
 
-  return client.translate(text, targetLang, { onChunk, signal });
+    // Check if model is configured
+    if (!settings.translation.model || !settings.translation.model.trim()) {
+      sendEvent({
+        type: "TRANSLATION_ERROR",
+        error: "Nenhum modelo de tradução configurado. Abra o popup para selecionar um modelo.",
+        code: "missing-model",
+      });
+      return;
+    }
+
+    const targetLang = isTranslationTargetLang(requestedTargetLang)
+      ? requestedTargetLang
+      : settings.translation.targetLang;
+
+    // Validate that the configured model is available
+    let client = createFreeLLMAPIClient({
+      endpoint: settings.translation.endpoint,
+      apiKey: settings.translation.apiKey,
+      model: settings.translation.model,
+    });
+
+    try {
+      const availableModels = await client.listModels();
+      if (!availableModels.includes(settings.translation.model)) {
+        sendEvent({
+          type: "TRANSLATION_ERROR",
+          error: `O modelo configurado "${settings.translation.model}" não está disponível. Modelos disponíveis: ${availableModels.slice(0, 5).join(", ")}${availableModels.length > 5 ? "..." : ""}. Abra o popup para selecionar outro modelo.`,
+          code: "model-not-available",
+        });
+        return;
+      }
+    } catch (modelError) {
+      // If we can't list models, try to proceed with the configured model anyway
+      console.warn("[MangaTranslator] Could not validate model availability, proceeding anyway", modelError);
+    }
+
+    const furiganaText = await client.generateFurigana(sourceText, {
+      signal,
+    });
+    sendEvent({
+      type: "FURIGANA_COMPLETE",
+      furiganaText,
+    });
+
+    const translationInput =
+      `Japanese source:\n${sourceText}\n\n` +
+      `Contextual readings:\n${furiganaText}`;
+    const translatedText = await client.translate(
+      translationInput,
+      targetLang,
+      {
+        signal,
+        onChunk: (text) =>
+          sendEvent({ type: "TRANSLATION_CHUNK", text }),
+      }
+    );
+    sendEvent({ type: "TRANSLATION_COMPLETE", translatedText });
+  } catch (error) {
+    let publicMessage =
+      error instanceof FreeLLMAPIError
+        ? error.publicMessage
+        : "The translation request failed.";
+
+    // Add helpful context for network errors
+    if (error instanceof FreeLLMAPIError && error.code === "network") {
+      const settings = await getSettings();
+      publicMessage += ` Verifique se o FreeLLMAPI está rodando em ${settings.translation.endpoint}`;
+    }
+
+    // Add helpful context for model errors (likely out of tokens)
+    if (error instanceof FreeLLMAPIError && error.code === "server") {
+      publicMessage += " O modelo pode estar sem tokens. Tente selecionar outro modelo no popup.";
+    }
+
+    sendEvent({
+      type: "TRANSLATION_ERROR",
+      error: publicMessage,
+      code:
+        error instanceof FreeLLMAPIError ? error.code : "unknown",
+    });
+  }
 }
 
 async function handleCapture(
