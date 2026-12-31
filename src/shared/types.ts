@@ -36,11 +36,15 @@ export interface CaptureConfig {
   height: number;
 }
 
+import type { TranslationTargetLang } from "./translationLanguages";
+
+export type { TranslationTargetLang } from "./translationLanguages";
+
 export interface TranslationConfig {
   endpoint: string;
   apiKey: string;
   model: string;
-  targetLang: "pt-BR" | "en" | "es" | "fr";
+  targetLang: TranslationTargetLang;
 }
 
 export interface UserSettings {

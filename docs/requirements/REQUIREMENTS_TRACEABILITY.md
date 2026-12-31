@@ -35,7 +35,7 @@ Relação: PRB → NED/OBJ → Requisito → (BR) → AC → Método → Localiz
 | OBJ-p6 | SEC-001/004/005 | satisfaz | Coberto; SEC-004 tem ação obrigatória (CSP localhost) | EVD-01 |
 | BR-002 | FR-005/006 | aplica | Coberto | SRS §3.3 |
 | BR-003 | FR-014 | aplica | Coberto | SRS §3.3 |
-| **LACUNA** | FR-011 (outros idiomas) | suporta, mas depende do modelo | **Não coberto sem RSK-03 resolvida** | AC-11 pendente |
+| **Coberto** | FR-011 (outros idiomas) | catálogo configurável validado no Opera GX; suporte adicional depende do modelo | TSK-019 concluída; AC-11 PASS | SRS §FR-011 |
 | **LACUNA** | Acessibilidade | nenhum requisito | **Fora do incremento — ausência justificada** | AC §cov. exceções |
 | **ÓRFÃO** | NENHUM objetivo sem requisito — verificado | — | Todos os OBJ-p mapeados | — |
 
@@ -49,7 +49,7 @@ Relação: PRB → NED/OBJ → Requisito → (BR) → AC → Método → Localiz
 | FR-004 | `captureVisibleTab` + `activeTab` | Confirmada (READXX usa `activeTab`) | a definir | F02 / M03 | a definir |
 | FR-005/006 | Escolha do mecanismo OCR (DEC-03) | **ADRID na Fase 03** (ASR NFR-PERF-001/002) | a definir | F03 / M04 | a definir |
 | FR-009/014 | IR-001 (HYP-01); CSP localhost (SEC-004) | a definir na Fase 03 | a definir | F04 / M05 | a definir |
-| FR-011 | RSK-03 (suporte do modelo) | a definir | a definir | F04 / M05 | a definir |
+| FR-011 | RSK-03 (suporte do modelo) | Seleção configurada e validada no Opera GX | TSK-019 / AC-11 PASS | F04 / M05 | Concluído |
 | NFR-COMPAT-001 | Suporte Opera a APIs MV3 | a definir (validação F01) | a definir | F01 | a definir |
 
 > Colunas de componente/ADR/feature/issue/task/PR/release ficam **vazias por design** — são preenchidas pelas Fases 03/04, nunca fabricadas aqui.

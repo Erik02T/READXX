@@ -11,7 +11,8 @@
   ],
 
   "host_permissions": [
-    "http://localhost:3001/*"
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ],
 
   "action": {
@@ -34,7 +35,7 @@
   ],
 
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://localhost:3001; default-src 'self'; frame-ancestors 'none'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://localhost:* http://127.0.0.1:*; default-src 'self'; frame-ancestors 'none'"
   },
 
   "icons": {

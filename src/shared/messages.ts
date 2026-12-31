@@ -32,6 +32,16 @@ export type CaptureRegionResponse =
       rejected?: boolean;
     };
 
+export type TranslationStreamEvent =
+  | { type: "TRANSLATION_PONG" }
+  | { type: "TRANSLATION_CHUNK"; text: string }
+  | { type: "TRANSLATION_COMPLETE"; translatedText: string }
+  | { type: "TRANSLATION_ERROR"; error: string; code: string };
+
+export type TranslationModelsResponse =
+  | { ok: true; models: string[]; selectedModel: string }
+  | { ok: false; error: string; code: string };
+
 export type ExtMessage =
   | { type: "START_SELECTION" }
   | { type: "CANCEL_SELECTION" }
@@ -46,6 +56,7 @@ export type ExtMessage =
     }
   | { type: "CAPTURE_RESULT" }
   | { type: "TRANSLATE_TEXT"; text: string; targetLang: string }
+  | { type: "LIST_TRANSLATION_MODELS" }
   | { type: "SETTINGS_GET" }
   | { type: "SETTINGS_SET"; settings: Partial<UserSettings> };
 
