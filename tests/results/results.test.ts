@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  clampFloatingPosition,
   validateResultsPayload,
   type ResultsPayload,
 } from "../../src/features/results/ResultsOverlay.ts";
@@ -41,5 +42,16 @@ describe("ResultsOverlay payload (TSK-022)", () => {
     for (const payload of cases) {
       assert.equal(validateResultsPayload(payload), false);
     }
+  });
+
+  it("clamps the floating panel inside the visible viewport", () => {
+    assert.deepEqual(clampFloatingPosition(-100, -50, 390, 300, 800, 600), {
+      left: 8,
+      top: 8,
+    });
+    assert.deepEqual(clampFloatingPosition(900, 700, 390, 300, 800, 600), {
+      left: 402,
+      top: 292,
+    });
   });
 });

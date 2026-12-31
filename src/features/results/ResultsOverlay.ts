@@ -10,6 +10,27 @@ export interface ResultsPayload {
 
 const HOST_ID = "manga-translator-results-host";
 
+export function clampFloatingPosition(
+  left: number,
+  top: number,
+  panelWidth: number,
+  panelHeight: number,
+  viewportWidth: number,
+  viewportHeight: number
+): { left: number; top: number } {
+  const margin = 8;
+  return {
+    left: Math.max(
+      margin,
+      Math.min(left, Math.max(margin, viewportWidth - panelWidth - margin))
+    ),
+    top: Math.max(
+      margin,
+      Math.min(top, Math.max(margin, viewportHeight - panelHeight - margin))
+    ),
+  };
+}
+
 export function validateResultsPayload(payload: unknown): payload is ResultsPayload {
   if (!payload || typeof payload !== "object") return false;
   const value = payload as Partial<ResultsPayload>;
@@ -32,6 +53,8 @@ export class ResultsOverlay {
   private translatedEl: HTMLElement | null = null;
   private statusEl: HTMLElement | null = null;
   private closeEl: HTMLButtonElement | null = null;
+  private headerEl: HTMLElement | null = null;
+  private dragOffset: { x: number; y: number } | null = null;
 
   public show(payload: ResultsPayload): void {
     if (!this.hostEl) this.mount();
@@ -40,6 +63,10 @@ export class ResultsOverlay {
 
   public hide(): void {
     this.closeEl?.removeEventListener("click", this.handleClose);
+    this.headerEl?.removeEventListener("pointerdown", this.handleDragStart);
+    window.removeEventListener("pointermove", this.handleDragMove, true);
+    window.removeEventListener("pointerup", this.handleDragEnd, true);
+    window.removeEventListener("pointercancel", this.handleDragEnd, true);
     this.hostEl?.remove();
     document.getElementById(HOST_ID)?.remove();
     this.hostEl = null;
@@ -48,6 +75,8 @@ export class ResultsOverlay {
     this.translatedEl = null;
     this.statusEl = null;
     this.closeEl = null;
+    this.headerEl = null;
+    this.dragOffset = null;
   }
 
   public destroy(): void {
@@ -96,7 +125,12 @@ export class ResultsOverlay {
           align-items: center;
           justify-content: space-between;
           gap: 12px;
+          cursor: grab;
+          user-select: none;
+          -webkit-user-select: none;
+          touch-action: none;
         }
+        .header.dragging { cursor: grabbing; }
         .title { font-size: 13px; font-weight: 700; }
         .close {
           width: 28px;
@@ -163,7 +197,9 @@ export class ResultsOverlay {
     this.translatedEl = shadow.querySelector(".translation");
     this.statusEl = shadow.querySelector(".status");
     this.closeEl = shadow.querySelector(".close");
+    this.headerEl = shadow.querySelector(".header");
     this.closeEl?.addEventListener("click", this.handleClose);
+    this.headerEl?.addEventListener("pointerdown", this.handleDragStart);
     document.documentElement.appendChild(host);
   }
 
@@ -192,5 +228,58 @@ export class ResultsOverlay {
 
   private readonly handleClose = (): void => {
     this.hide();
+  };
+
+  private readonly handleDragStart = (event: PointerEvent): void => {
+    if (event.button !== 0 || !this.hostEl || !this.rootEl) return;
+    if (event.target instanceof HTMLButtonElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const rect = this.hostEl.getBoundingClientRect();
+    this.dragOffset = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    };
+    this.headerEl?.classList.add("dragging");
+    this.hostEl.style.right = "auto";
+    this.hostEl.style.bottom = "auto";
+    this.hostEl.style.left = `${rect.left}px`;
+    this.hostEl.style.top = `${rect.top}px`;
+
+    window.addEventListener("pointermove", this.handleDragMove, true);
+    window.addEventListener("pointerup", this.handleDragEnd, true);
+    window.addEventListener("pointercancel", this.handleDragEnd, true);
+  };
+
+  private readonly handleDragMove = (event: PointerEvent): void => {
+    if (!this.dragOffset || !this.hostEl || !this.rootEl) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const panelRect = this.rootEl.getBoundingClientRect();
+    const visualWidth =
+      window.visualViewport?.width ?? document.documentElement.clientWidth;
+    const visualHeight =
+      window.visualViewport?.height ?? document.documentElement.clientHeight;
+    const position = clampFloatingPosition(
+      event.clientX - this.dragOffset.x,
+      event.clientY - this.dragOffset.y,
+      panelRect.width,
+      panelRect.height,
+      visualWidth,
+      visualHeight
+    );
+
+    this.hostEl.style.left = `${position.left}px`;
+    this.hostEl.style.top = `${position.top}px`;
+  };
+
+  private readonly handleDragEnd = (): void => {
+    this.dragOffset = null;
+    this.headerEl?.classList.remove("dragging");
+    window.removeEventListener("pointermove", this.handleDragMove, true);
+    window.removeEventListener("pointerup", this.handleDragEnd, true);
+    window.removeEventListener("pointercancel", this.handleDragEnd, true);
   };
 }
