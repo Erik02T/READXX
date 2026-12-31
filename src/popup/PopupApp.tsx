@@ -218,7 +218,11 @@ export default function PopupApp() {
         setStatus('Capture in progress, please wait');
         return;
       }
-      window.close();
+      if (response?.status === 'already_selecting') {
+        setStatus('Selection already active on the page');
+        return;
+      }
+      setStatus('Selection started — draw the region on the page');
     } catch {
       setStatus('Reload this page or open a regular webpage to select');
     }
