@@ -33,7 +33,7 @@
 | **AC-12** | QA12 | FR-015 | Falha externa | API indisponível | Solicitar tradução | Erro recuperável e claro (sem crash, sem vazar credencial) | Teste | Mensagem de erro observável | **PASS (Opera GX - manual; TSK-020 validada pelo usuário)** |
 | **AC-13** | QA13 | FR-015, SEC-001 | Falha de entrada | Chave inválida | Solicitar tradução | Erro identificado e específico | Teste | Mensagem (não expõe a chave) | **PASS (Opera GX - manual; TSK-020 validada pelo usuário)** |
 | **AC-14** | QA14 | FR-014/015 | Falha / limite | Modelos disponíveis | Descobrir modelos; selecionar modelo disponível | Lista exibida e seleção persistida | Teste | Lista disponível no popup | **PASS (Opera GX - manual)** |
-| **AC-15** | QA15 | DR-001, IR-003 | Recuperação/persistência | Configs salvas | Reiniciar Opera | Configurações mantidas | Teste | Valores restaurados | Planejado |
+| **AC-15** | QA15 | DR-001, IR-003 | Recuperação/persistência | Configs salvas | Reiniciar Opera | Configurações mantidas | Teste | Valores restaurados | **PASS (Opera GX - TSK-025 validada pelo usuário)** |
 | **AC-16** | QA16 | FR-003, NFR-REL-001 | Cancelamento | Em seleção | Cancelar | Operação interrompida; estado volta a IDLE | Teste | Sem estado órfão | **PASS (Opera GX - manual)** |
 | **AC-17** | QA17 | FR-013 | Sucesso | Tradução exibida | Copiar original e traduzido | Texto correto na área de transferência | Teste | Conteúdo copiado confere | **PASS (Opera GX - TSK-024 validada pelo usuário)** |
 

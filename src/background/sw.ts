@@ -15,6 +15,18 @@ import type {
 import { createFreeLLMAPIClient, FreeLLMAPIError } from "../features/translation";
 import { getSettings, saveSettings } from "../shared/storage";
 import { isTranslationTargetLang } from "../shared/translationLanguages";
+
+// chrome.storage.local is shared by extension pages and content scripts by
+// default. Keep it available only to trusted extension contexts so page code
+// cannot read the saved translation API key.
+const storageAccessReady = chrome.storage.local.setAccessLevel({
+  accessLevel: "TRUSTED_CONTEXTS",
+});
+
+async function getPrivilegedSettings() {
+  await storageAccessReady;
+  return getSettings();
+}
 import type {
   OcrRequestMessage,
   OcrRunMessage,
@@ -82,8 +94,48 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  const isContentScript =
+    sender.id === chrome.runtime.id && Number.isInteger(sender.tab?.id);
+
+  if (message?.type === "GET_CAPTURED_REGION") {
+    if (!isContentScript) {
+      sendResponse({ ok: false, error: "unauthorized" });
+      return false;
+    }
+    storageAccessReady
+      .then(() => chrome.storage.local.get("lastCapturedRegion"))
+      .then((stored) => {
+        sendResponse({ ok: true, region: stored.lastCapturedRegion ?? null });
+      })
+      .catch(() => sendResponse({ ok: false, error: "storage-unavailable" }));
+    return true;
+  }
+
+  if (message?.type === "SET_FLOW_STATE") {
+    if (!isContentScript) {
+      sendResponse({ ok: false, error: "unauthorized" });
+      return false;
+    }
+    const record = message.record;
+    if (
+      !record ||
+      record.state !== "IDLE" ||
+      !["cancelled", "rejected", "error"].includes(record.outcome) ||
+      typeof record.updatedAt !== "number" ||
+      (record.reason !== undefined && typeof record.reason !== "string")
+    ) {
+      sendResponse({ ok: false, error: "invalid-flow-state" });
+      return false;
+    }
+    storageAccessReady
+      .then(() => chrome.storage.local.set({ lastFlowState: record }))
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false, error: "storage-unavailable" }));
+    return true;
+  }
+
   if (message?.type === "GET_TRANSLATION_TARGET") {
-    getSettings()
+    getPrivilegedSettings()
       .then(({ translation }) => {
         sendResponse({
           ok: true,
@@ -109,7 +161,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse(response);
       return false;
     }
-    getSettings()
+    getPrivilegedSettings()
       .then((current) =>
         saveSettings({
           translation: { ...current.translation, targetLang: requested },
@@ -190,14 +242,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       reason: validation.reason,
     });
     sendResponse(response);
-    chrome.storage.local.set({
-      lastCaptureStatus: {
-        ok: false,
-        error: validation.message,
-        rejected: true,
-        capturedAt: Date.now(),
-      },
-    });
+    void storageAccessReady.then(() =>
+      chrome.storage.local.set({
+        lastCaptureStatus: {
+          ok: false,
+          error: validation.message,
+          rejected: true,
+          capturedAt: Date.now(),
+        },
+      })
+    );
     return false;
   }
 
@@ -306,7 +360,7 @@ async function ensureOffscreenDocument(): Promise<void> {
 }
 
 async function handleModelDiscovery(): Promise<TranslationModelsResponse> {
-  const settings = await getSettings();
+  const settings = await getPrivilegedSettings();
   const client = createFreeLLMAPIClient({
     endpoint: settings.translation.endpoint,
     apiKey: settings.translation.apiKey,
@@ -327,7 +381,7 @@ async function handleFuriganaAndTranslation(
   signal: AbortSignal
 ): Promise<void> {
   try {
-    const settings = await getSettings();
+    const settings = await getPrivilegedSettings();
 
     // Check if API key is configured before attempting to connect
     if (!settings.translation.apiKey || !settings.translation.apiKey.trim()) {
@@ -404,7 +458,7 @@ async function handleFuriganaAndTranslation(
 
     // Add helpful context for network errors
     if (error instanceof FreeLLMAPIError && error.code === "network") {
-      const settings = await getSettings();
+      const settings = await getPrivilegedSettings();
       publicMessage += ` Verifique se o FreeLLMAPI está rodando em ${settings.translation.endpoint}`;
     }
 
@@ -437,6 +491,7 @@ async function handleCapture(
   // consumes the Blob directly and images never leave the browser (BR-001).
   const dataUrl = await blobToDataUrl(blob);
 
+  await storageAccessReady;
   await chrome.storage.local.set({
     lastCapturedRegion: {
       dataUrl,

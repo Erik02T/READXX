@@ -65,7 +65,7 @@ export default function PopupApp() {
   const [translationConfig, setTranslationConfig] = useState<
     Omit<TranslationConfig, 'apiKey'>
   >({
-    endpoint: 'http://localhost:3001/v1',
+    endpoint: 'http://127.0.0.1:31415/v1',
     model: 'gpt-4o-mini',
     targetLang: 'pt-BR',
   });
@@ -84,7 +84,7 @@ export default function PopupApp() {
   const translationConfigRef = useRef<
     Omit<TranslationConfig, 'apiKey'>
   >({
-    endpoint: 'http://localhost:3001/v1',
+    endpoint: 'http://127.0.0.1:31415/v1',
     model: 'gpt-4o-mini',
     targetLang: 'pt-BR',
   });
@@ -102,9 +102,8 @@ export default function PopupApp() {
           targetLang: settings.translation.targetLang,
         });
         setHasSavedApiKey(Boolean(settings.translation.apiKey));
-        setOrientationChoice(
-          settings.ocrPreferVertical ? 'vertical' : 'horizontal'
-        );
+        setOrientationChoice(settings.ocr.orientation);
+        setPreprocessMode(settings.ocr.preprocessMode);
       })
       .catch(() => {
         setSettingsMessage('Could not load saved settings.');
@@ -435,6 +434,18 @@ export default function PopupApp() {
     }
   };
 
+  const saveOcrPreferences = async (
+    next: { orientation: OcrOrientation | 'auto'; preprocessMode: OcrPreprocessMode }
+  ) => {
+    setSettingsMessage(null);
+    try {
+      await saveSettings({ ocr: next });
+      setSettingsMessage('OCR preferences saved locally.');
+    } catch {
+      setSettingsMessage('Could not save OCR preferences.');
+    }
+  };
+
   const removeSavedApiKey = async () => {
     setSettingsSaving(true);
     setSettingsMessage(null);
@@ -634,7 +645,10 @@ export default function PopupApp() {
                         key={option}
                         type="button"
                         className={orientationChoice === option ? 'selected' : ''}
-                        onClick={() => setOrientationChoice(option)}
+                        onClick={() => {
+                          setOrientationChoice(option);
+                          void saveOcrPreferences({ orientation: option, preprocessMode });
+                        }}
                         disabled={ocrRunning}
                       >
                         {option === 'vertical' ? 'Vertical' : option === 'horizontal' ? 'Horizontal' : 'Auto'}
@@ -650,7 +664,10 @@ export default function PopupApp() {
                         key={option}
                         type="button"
                         className={preprocessMode === option ? 'selected' : ''}
-                        onClick={() => setPreprocessMode(option)}
+                        onClick={() => {
+                          setPreprocessMode(option);
+                          void saveOcrPreferences({ orientation: orientationChoice, preprocessMode: option });
+                        }}
                         disabled={ocrRunning}
                       >
                         {option === 'contrast' ? 'Contraste' : option === 'binarize' ? 'Binarizar' : 'Original'}
@@ -658,6 +675,7 @@ export default function PopupApp() {
                     ))}
                   </div>
                 </section>
+                {settingsMessage && <p className="notice" role="status">{settingsMessage}</p>}
                 <button type="button" className="primary-button full-button" onClick={runOcr} disabled={ocrRunning}>
                   {ocrRunning ? 'Executando OCR…' : 'Executar OCR'}
                 </button>

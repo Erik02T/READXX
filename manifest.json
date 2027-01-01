@@ -7,13 +7,11 @@
   "permissions": [
     "storage",
     "activeTab",
-    "scripting",
     "offscreen"
   ],
 
   "host_permissions": [
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://127.0.0.1:31415/*"
   ],
 
   "action": {
@@ -28,7 +26,7 @@
 
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": ["http://*/*", "https://*/*"],
       "js": ["src/content/index.ts"],
       "run_at": "document_idle",
       "world": "ISOLATED"
@@ -36,7 +34,7 @@
   ],
 
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://localhost:* http://127.0.0.1:*; default-src 'self'; frame-ancestors 'none'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://127.0.0.1:31415; default-src 'self'; frame-ancestors 'none'"
   },
 
   "icons": {

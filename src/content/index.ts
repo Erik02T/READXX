@@ -245,13 +245,17 @@ function startTranslation(text: string, targetLang: string): boolean {
 }
 
 function persistFlowState(record: FlowStatusRecord): void {
-  try {
-    chrome.storage?.local?.set({ lastFlowState: record })?.catch?.(() => {
-      // Ignore storage errors if extension context was invalidated.
-    });
-  } catch {
-    // Ignore synchronous storage errors if extension context was invalidated.
+  void chrome.runtime.sendMessage({ type: "SET_FLOW_STATE", record }).catch(() => {
+    // The service worker owns extension storage; ignore context shutdown.
+  });
+}
+
+async function getCapturedRegion(): Promise<unknown> {
+  const response = await chrome.runtime.sendMessage({ type: "GET_CAPTURED_REGION" });
+  if (!response || typeof response !== "object" || (response as { ok?: unknown }).ok !== true) {
+    throw new Error("Captured region unavailable");
   }
+  return (response as { region?: unknown }).region;
 }
 
 function isRejectionReason(reason: SelectionCancelReason): boolean {
@@ -319,8 +323,8 @@ const overlay = new SelectionOverlay({
       if (result?.ok) {
         stateMachine.send({ type: "CAPTURE_SUCCESS" });
         try {
-          const stored = await chrome.storage.local.get("lastCapturedRegion");
-          const region = stored.lastCapturedRegion as
+          const storedRegion = await getCapturedRegion();
+          const region = storedRegion as
             | {
                 dataUrl?: unknown;
                 width?: unknown;
@@ -510,8 +514,8 @@ void chrome.runtime
 // nav rail exposes it on demand.
 void (async () => {
   try {
-    const stored = await chrome.storage.local.get("lastCapturedRegion");
-    const region = stored.lastCapturedRegion as
+    const storedRegion = await getCapturedRegion();
+    const region = storedRegion as
       | { dataUrl?: unknown; width?: unknown; height?: unknown }
       | undefined;
     if (

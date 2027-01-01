@@ -89,7 +89,7 @@ POST http://127.0.0.1:31415/v1/chat/completions
 
 ```typescript
 interface Config {
-  endpoint: string;      // default: "http://localhost:3001/v1"
+  endpoint: string;      // default: "http://127.0.0.1:31415/v1"
   apiKey: string;        // sensível, só SW acessa
   model: string;         // dinâmico, via /models
   targetLang: string;    // "pt-BR" | "en" (pode ser outro)

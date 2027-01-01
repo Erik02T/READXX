@@ -10,16 +10,16 @@
 
 ## Contexto e problema
 
-O FreeLLMAPI é o provedor local de tradução. A configuração permite uma porta local customizada e há ambientes usando tanto `localhost` quanto `127.0.0.1`. Permitir somente `localhost:3001` bloqueia chamadas legítimas a outras portas loopback, mesmo com o serviço ativo.
+O FreeLLMAPI é o provedor local de tradução. A PoC 0.3 validou o endpoint `http://127.0.0.1:31415/v1`; permissões e CSP devem permitir essa origem e evitar abrir outros hosts ou portas.
 
 ## Alternativas
 
-1. **Permitir somente hosts loopback em qualquer porta** (decidido)
+1. **Permitir somente `127.0.0.1:31415`** (decidido; endpoint validado no PoC 0.3)
    - Vantagens:
-     - Aceita a porta configurada para o serviço local.
-     - Limita conexões a `localhost` e `127.0.0.1`; não permite hosts remotos.
+     - Aceita o endpoint local validado `http://127.0.0.1:31415/v1`.
+     - Limita conexões a um único host e porta; não permite hosts remotos nem outras portas.
    - Desvantagens:
-     - A CSP permite portas arbitrárias nesses dois hosts locais.
+     - A porta precisa ser alterada no manifesto se o serviço local mudar de porta.
 
 2. **Remover CSP `connect-src` (usar default do navegador)**
    - Não viável — MV3 obriga CSP explícito para extensões.
@@ -30,8 +30,8 @@ O FreeLLMAPI é o provedor local de tradução. A configuração permite uma por
 ## Decisão
 
 Modificar o manifest para:
-- `connect-src`: `http://localhost:*` e `http://127.0.0.1:*`, além de `'self'`.
-- `host_permissions`: `http://localhost/*` e `http://127.0.0.1/*` (SW precisa delegação).
+- `connect-src`: `http://127.0.0.1:31415`, além de `'self'`.
+- `host_permissions`: `http://127.0.0.1:31415/*` (SW precisa delegação).
 - O cliente também valida que o endpoint usa HTTP e um dos dois hosts loopback.
 
 **Condições de revisão:**
@@ -45,4 +45,4 @@ Modificar o manifest para:
 - CSP permite evoluuir para outros endpoints se necessário.
 
 **Riscos:**
-- Todas as portas locais desses hosts são permitidas, mas conexões a hosts não-loopback continuam bloqueadas pelo CSP e validador do cliente.
+- Mudanças futuras do host ou porta do serviço exigem atualizar CSP e `host_permissions`.

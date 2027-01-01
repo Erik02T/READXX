@@ -163,6 +163,8 @@ export type ExtMessage =
   | { type: "SHOW_RESULTS"; payload: ShowResultsPayload }
   | { type: "UPDATE_RECOGNIZED_TEXT"; text: string }
   | { type: "LIST_TRANSLATION_MODELS" }
+  | { type: "GET_CAPTURED_REGION" }
+  | { type: "SET_FLOW_STATE"; record: import("./types").FlowStatusRecord }
   | { type: "SETTINGS_GET" }
   | { type: "SETTINGS_SET"; settings: Partial<UserSettings> };
 

@@ -49,7 +49,10 @@ export interface TranslationConfig {
 
 export interface UserSettings {
   translation: TranslationConfig;
-  ocrPreferVertical: boolean;
+  ocr: {
+    orientation: "vertical" | "horizontal" | "auto";
+    preprocessMode: "contrast" | "binarize" | "none";
+  };
 }
 
 export enum AppState {
