@@ -98,7 +98,7 @@ A chamada ao FreeLLMAPI ocorre **somente** no Service Worker ou em página privi
 | **FR-008** | Permitir editar o texto reconhecido; preservar alterações até a tradução | F08 | Usuário | AC-08 | Must | Não |
 | **FR-009** | Traduzir o texto (editado ou original) via FreeLLMAPI, usando prompt de tradução contextual | F09; **Hipótese** (EVD-07) | Sistema | AC-09 | Must | **Sim** |
 | **FR-010** | Traduzir para português (Brasil) e inglês por padrão | F10 | Usuário | AC-09/10 | Must | Não |
-| **FR-011** | Permitir selecionar outros idiomas de destino configuráveis | F11; **Pendente** (suporte depende do modelo) | Usuário | AC-11 | Should | Não |
+| **FR-011** | Permitir selecionar outros idiomas de destino configuráveis | F11; **Validado no Opera GX** | Usuário | AC-11 | Should | Não |
 | **FR-012** | Exibir a tradução em um painel flutuante na página | F12 | Usuário | AC-09 | Must | Não |
 | **FR-013** | Permitir copiar texto original e texto traduzido | F13 | Usuário | AC-17 | Must | Não |
 | **FR-014** | Permitir configurar endereço, chave e modelo da API; consultar `/models` para listar disponíveis | F14; **Hipótese** (EVD-07) | Usuário | AC-14 | Must | **Sim** |

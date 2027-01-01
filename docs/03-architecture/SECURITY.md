@@ -8,8 +8,8 @@
 | --- | --- | --- | --- | --- |
 | THR-01 | Chave API | Exposição em content script ou código-fonte | Chave lida apenas pelo Service Worker (SW); **nunca** no content script (SEC-001) | Inspeção estática + demonstração (AC-13) |
 | THR-02 | Imagens capturadas | Upload de imagem a terceiros | OCR e tradução recebem **apenas texto**; imagem nunca sai do navegador (BR-001) | Código fonte (M04/M05); inspeção de rede |
-| THR-03 | CSP insuficiente | Chamada bloqueada ou exceção de segurança | `connect-src` ajustado para `http://localhost:3001` + `host_permissions` (SEC-004) | Manifest revisado; PoC 0.3 (AC-14) |
-| THR-04 | Permissões excessivas | Superfície de ataque maior | `activeTab`, `storage`, `unlimitedStorage`, `alarms`, `sidePanel`; **não** `all_urls`, `scripting` (SEC-002) | Auditoria de manifest (TSK-027, AC-13) |
+| THR-03 | CSP insuficiente | Chamada bloqueada ou exceção de segurança | `connect-src` e `host_permissions` limitados a `http://127.0.0.1:31415` (SEC-004) | Manifest revisado; PoC 0.3 (AC-14) |
+| THR-04 | Permissões excessivas | Superfície de ataque maior | Apenas `storage`, `activeTab` e `offscreen`; sem permissão `scripting` nem match `<all_urls>`. Content script restrito a HTTP(S); host e CSP limitados a `127.0.0.1:31415` (SEC-002/004) | Auditoria de manifest (TSK-027) |
 | THR-05 | Log de credenciais | Vazamento de chave em console ou arquivo | Logs sanitizados (sem chave/URL sensível); nenhum dado traduzido gravado (SEC-005) | Código fonte (M05, M07) |
 
 ---
@@ -42,7 +42,7 @@
 
 ### Inspeção estática
 
-- [x] `manifest.json` — `connect-src` ajustado; `host_permissions` inclui `localhost:3001`; sem `all_urls`, sem `scripting`
+- [x] `manifest.json` — permissões `storage`, `activeTab` e `offscreen`; sem permissão `scripting`; content script só em HTTP(S); host e `connect-src` limitados a `127.0.0.1:31415`
 - [x] Código fonte — nenhum `console.log` com chave ou texto sensível
 - [x] Mensagens — tipos padronizados em `shared/messages.ts`
 - [x] Web Worker — `importScripts` limitado a WASM confiável do modelo OCR

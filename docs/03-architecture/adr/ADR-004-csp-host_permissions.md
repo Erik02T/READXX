@@ -1,26 +1,25 @@
-# ADR-004 — Ajuste de CSP e host_permissions para localhost:3001
+# ADR-004 — Ajuste de CSP e host_permissions para endpoints loopback
 
 | Metadado | Valor |
 | --- | --- |
 | Data | 2026-12-28 |
-| Status | **Proposed** |
+| Status | **Accepted** |
 | Responsável | eriks |
-| Revisão | — |
+| Revisão | 2026-12-30 — TSK-005: manifesto fonte e `dist/manifest.json` validados |
 | Requisitos | SEC-004, IR-001, NFR-COMPAT-001, DEC-04 |
 
 ## Contexto e problema
 
-O FreeLLMAPI (endpoint local `http://localhost:3001/v1`) é o provedor de tradução. O manifest atual do READXX tem `connect-src` fixado em `api.readxx.app` (EVD-01), o que **bloqueia** chamadas a `localhost:3001`. IR-001 precisa ser implementado.
+O FreeLLMAPI é o provedor local de tradução. A PoC 0.3 validou o endpoint `http://127.0.0.1:31415/v1`; permissões e CSP devem permitir essa origem e evitar abrir outros hosts ou portas.
 
 ## Alternativas
 
-1. **Adicionar `http://localhost:3001` ao CSP `connect-src`** (proposto)
+1. **Permitir somente `127.0.0.1:31415`** (decidido; endpoint validado no PoC 0.3)
    - Vantagens:
-     - Mínima mudança de manifest.
-     - Mantém `api.readxx.app` como fallback (não usado, mas não quebra).
+     - Aceita o endpoint local validado `http://127.0.0.1:31415/v1`.
+     - Limita conexões a um único host e porta; não permite hosts remotos nem outras portas.
    - Desvantagens:
-     - Exposição de rede mínima apenas a localhost.
-     - Precisa sincronizar com `host_permissions` se usar fetch em SW.
+     - A porta precisa ser alterada no manifesto se o serviço local mudar de porta.
 
 2. **Remover CSP `connect-src` (usar default do navegador)**
    - Não viável — MV3 obriga CSP explícito para extensões.
@@ -31,9 +30,9 @@ O FreeLLMAPI (endpoint local `http://localhost:3001/v1`) é o provedor de tradu�
 ## Decisão
 
 Modificar o manifest para:
-- `connect-src: http://localhost:3001 api.readxx.app` (ou usar wildcard `connect-src *`)
-- `host_permissions: ["http://localhost:3001/*"]` (SW precisa delegação)
-- Manter `api.readxx.app` como fallback (não usado atualmente)
+- `connect-src`: `http://127.0.0.1:31415`, além de `'self'`.
+- `host_permissions`: `http://127.0.0.1:31415/*` (SW precisa delegação).
+- O cliente também valida que o endpoint usa HTTP e um dos dois hosts loopback.
 
 **Condições de revisão:**
 - PoC 0.3 (TSK-003) valida que `POST /chat/completions` funciona do Service Worker.
@@ -46,5 +45,4 @@ Modificar o manifest para:
 - CSP permite evoluuir para outros endpoints se necessário.
 
 **Riscos:**
-- CSP muito aberta (`connect-src *`) aumenta superfície de ataque.
-- `localhost` pode não ser confiável em algumas configurações de rede (VPNs corporativos, etc.).
+- Mudanças futuras do host ou porta do serviço exigem atualizar CSP e `host_permissions`.

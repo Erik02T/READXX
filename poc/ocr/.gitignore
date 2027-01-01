@@ -1,0 +1,7 @@
+node_modules/
+public/
+dist/
+*.log
+fixtures/NotoSansJP-Regular.otf
+fixtures/NotoSansJP-Regular.ttf
+models/*.traineddata

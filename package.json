@@ -21,7 +21,8 @@
     "vite-plugin-web-extension": "^4.5.0"
   },
   "dependencies": {
-    "clsx": "^2.1.1"
+    "clsx": "^2.1.1",
+    "tesseract.js": "^5.1.1"
   },
   "license": "MIT"
 }

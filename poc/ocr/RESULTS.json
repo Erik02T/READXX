@@ -1,0 +1,982 @@
+{
+  "task": "TSK-015 / Homologação OCR",
+  "engine": "tesseract.js (WASM) + tessdata_fast",
+  "date": "2026-12-30T15:06:55.305Z",
+  "environment": {
+    "node": "v24.13.0",
+    "platform": "win32"
+  },
+  "fixtures": 24,
+  "fixtureSetType": "synthetic-original",
+  "fixtureApprovalStatus": "fixture-definition-only",
+  "formalApproval": false,
+  "formalApprovalReason": "Requires at least 20 authorized real manga crops; synthetic fixtures validate the pipeline only.",
+  "avgCerHorizontal": 0.017857142857142856,
+  "avgCerVertical": 0.015873015873015872,
+  "avgCerOverall": 0.017113095238095236,
+  "passHorizontal": true,
+  "passVertical": true,
+  "thresholdCer": 0.15,
+  "results": [
+    {
+      "id": "clean-horizontal-01",
+      "file": "jp-h-clean-01.png",
+      "orientation": "horizontal",
+      "reference": "これはテストです",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "これはテストです",
+      "bestCer": 0,
+      "bestMs": 391,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "これ は テス ト で す",
+          "confidence": 93,
+          "ms": 391,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "これはテストです",
+          "hypothesis": "これはテストです"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "これ は テス ト で す",
+          "confidence": 93,
+          "ms": 302,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "これはテストです",
+          "hypothesis": "これはテストです"
+        }
+      ]
+    },
+    {
+      "id": "clean-horizontal-02",
+      "file": "jp-h-clean-02.png",
+      "orientation": "horizontal",
+      "reference": "朝日は東から昇ります",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "朝日は東から昇ります",
+      "bestCer": 0,
+      "bestMs": 295,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "朝日 は 東 か ら 昇り ます",
+          "confidence": 91,
+          "ms": 295,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 10,
+          "hypLen": 10,
+          "reference": "朝日は東から昇ります",
+          "hypothesis": "朝日は東から昇ります"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "朝日 は 東 か ら 昇り ます",
+          "confidence": 91,
+          "ms": 338,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 10,
+          "hypLen": 10,
+          "reference": "朝日は東から昇ります",
+          "hypothesis": "朝日は東から昇ります"
+        }
+      ]
+    },
+    {
+      "id": "clean-horizontal-03",
+      "file": "jp-h-clean-03.png",
+      "orientation": "horizontal",
+      "reference": "今日は学校へ行きます",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "今日は学校へ行きます",
+      "bestCer": 0,
+      "bestMs": 302,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "今日 は 学校 へ 行き ます",
+          "confidence": 95,
+          "ms": 302,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 10,
+          "hypLen": 10,
+          "reference": "今日は学校へ行きます",
+          "hypothesis": "今日は学校へ行きます"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "",
+          "confidence": 0,
+          "ms": 260,
+          "cer": 1,
+          "distance": 10,
+          "refLen": 10,
+          "hypLen": 0,
+          "reference": "今日は学校へ行きます",
+          "hypothesis": ""
+        }
+      ]
+    },
+    {
+      "id": "clean-horizontal-04",
+      "file": "jp-h-clean-04.png",
+      "orientation": "horizontal",
+      "reference": "彼は本を読みました",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "彼は本を読みました",
+      "bestCer": 0,
+      "bestMs": 287,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "彼 は 本 を 読み まし た",
+          "confidence": 94,
+          "ms": 287,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 9,
+          "hypLen": 9,
+          "reference": "彼は本を読みました",
+          "hypothesis": "彼は本を読みました"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "彼 は 本 を 読み まし た",
+          "confidence": 94,
+          "ms": 302,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 9,
+          "hypLen": 9,
+          "reference": "彼は本を読みました",
+          "hypothesis": "彼は本を読みました"
+        }
+      ]
+    },
+    {
+      "id": "clean-horizontal-05",
+      "file": "jp-h-clean-05.png",
+      "orientation": "horizontal",
+      "reference": "電車が駅に到着しました",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "電車が駅に到着しました",
+      "bestCer": 0,
+      "bestMs": 296,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "電車 が 駅 に 到着 し まし た",
+          "confidence": 95,
+          "ms": 296,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 11,
+          "hypLen": 11,
+          "reference": "電車が駅に到着しました",
+          "hypothesis": "電車が駅に到着しました"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "電車 が 駅 に 到着 し まし た",
+          "confidence": 95,
+          "ms": 313,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 11,
+          "hypLen": 11,
+          "reference": "電車が駅に到着しました",
+          "hypothesis": "電車が駅に到着しました"
+        }
+      ]
+    },
+    {
+      "id": "clean-horizontal-06",
+      "file": "jp-h-clean-06.png",
+      "orientation": "horizontal",
+      "reference": "明日は晴れるでしょう",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "明日は晴れるでしょう",
+      "bestCer": 0,
+      "bestMs": 288,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "明日 は 晴れ る で し ょ う",
+          "confidence": 93,
+          "ms": 288,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 10,
+          "hypLen": 10,
+          "reference": "明日は晴れるでしょう",
+          "hypothesis": "明日は晴れるでしょう"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "明日 は 晴れ る で し ょ う",
+          "confidence": 93,
+          "ms": 303,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 10,
+          "hypLen": 10,
+          "reference": "明日は晴れるでしょう",
+          "hypothesis": "明日は晴れるでしょう"
+        }
+      ]
+    },
+    {
+      "id": "clean-vertical-01",
+      "file": "jp-v-clean-01.png",
+      "orientation": "vertical",
+      "reference": "こんにちは世界",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "こんにちは世界",
+      "bestCer": 0,
+      "bestMs": 312,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "こん に ち は 世 界",
+          "confidence": 90,
+          "ms": 312,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "こんにちは世界",
+          "hypothesis": "こんにちは世界"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "と\nち\nは\n世\n界",
+          "confidence": 65,
+          "ms": 276,
+          "cer": 0.42857142857142855,
+          "distance": 3,
+          "refLen": 7,
+          "hypLen": 5,
+          "reference": "こんにちは世界",
+          "hypothesis": "とちは世界"
+        }
+      ]
+    },
+    {
+      "id": "clean-vertical-02",
+      "file": "jp-v-clean-02.png",
+      "orientation": "vertical",
+      "reference": "物語は続く",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "物語は続く",
+      "bestCer": 0,
+      "bestMs": 287,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "物語 は 続く",
+          "confidence": 96,
+          "ms": 287,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "物語は続く",
+          "hypothesis": "物語は続く"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "物\n語\nは\n続\nく",
+          "confidence": 89,
+          "ms": 272,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "物語は続く",
+          "hypothesis": "物語は続く"
+        }
+      ]
+    },
+    {
+      "id": "clean-vertical-03",
+      "file": "jp-v-clean-03.png",
+      "orientation": "vertical",
+      "reference": "静かに扉を閉めた",
+      "bestLabel": "jpn/PSM6 (baseline)",
+      "bestHypothesis": "静かに扉を閉めた",
+      "bestCer": 0,
+      "bestMs": 276,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "カ か に 房 を 閉め た",
+          "confidence": 74,
+          "ms": 304,
+          "cer": 0.25,
+          "distance": 2,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "静かに扉を閉めた",
+          "hypothesis": "カかに房を閉めた"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "静\nか\nに\n扉\nを\n閉\nめ\nた",
+          "confidence": 73,
+          "ms": 276,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "静かに扉を閉めた",
+          "hypothesis": "静かに扉を閉めた"
+        }
+      ]
+    },
+    {
+      "id": "clean-vertical-04",
+      "file": "jp-v-clean-04.png",
+      "orientation": "vertical",
+      "reference": "もう一度会いたい",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "もう一度会いたい",
+      "bestCer": 0,
+      "bestMs": 286,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "も う 一 度 会 いた い",
+          "confidence": 90,
+          "ms": 286,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "もう一度会いたい",
+          "hypothesis": "もう一度会いたい"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "も\nつ\n度\nの\nワニ マ\nい\nた\nい",
+          "confidence": 78,
+          "ms": 279,
+          "cer": 0.75,
+          "distance": 6,
+          "refLen": 8,
+          "hypLen": 10,
+          "reference": "もう一度会いたい",
+          "hypothesis": "もつ度のワニマいたい"
+        }
+      ]
+    },
+    {
+      "id": "clean-vertical-05",
+      "file": "jp-v-clean-05.png",
+      "orientation": "vertical",
+      "reference": "夜明けまで走る",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "夜明けまで走る",
+      "bestCer": 0,
+      "bestMs": 291,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "夜明け まで 走る",
+          "confidence": 95,
+          "ms": 291,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "夜明けまで走る",
+          "hypothesis": "夜明けまで走る"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "夜\n明\nけ\nま\nで\n走\nる",
+          "confidence": 87,
+          "ms": 275,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "夜明けまで走る",
+          "hypothesis": "夜明けまで走る"
+        }
+      ]
+    },
+    {
+      "id": "clean-vertical-06",
+      "file": "jp-v-clean-06.png",
+      "orientation": "vertical",
+      "reference": "ここから始まる",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "ここから始まる",
+      "bestCer": 0,
+      "bestMs": 290,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "ここ か ら 始 まる",
+          "confidence": 93,
+          "ms": 290,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "ここから始まる",
+          "hypothesis": "ここから始まる"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "か\nら\n始\nま\nる",
+          "confidence": 70,
+          "ms": 262,
+          "cer": 0.2857142857142857,
+          "distance": 2,
+          "refLen": 7,
+          "hypLen": 5,
+          "reference": "ここから始まる",
+          "hypothesis": "から始まる"
+        }
+      ]
+    },
+    {
+      "id": "kanji-dense-01",
+      "file": "jp-kd-01.png",
+      "orientation": "horizontal",
+      "reference": "漫画の翻訳",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "漫画の翻訳",
+      "bestCer": 0,
+      "bestMs": 256,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "漫画 の 翻訳",
+          "confidence": 75,
+          "ms": 256,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "漫画の翻訳",
+          "hypothesis": "漫画の翻訳"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "",
+          "confidence": 0,
+          "ms": 236,
+          "cer": 1,
+          "distance": 5,
+          "refLen": 5,
+          "hypLen": 0,
+          "reference": "漫画の翻訳",
+          "hypothesis": ""
+        }
+      ]
+    },
+    {
+      "id": "kanji-dense-02",
+      "file": "jp-kd-02.png",
+      "orientation": "vertical",
+      "reference": "物語の始まり",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "物語の始まり",
+      "bestCer": 0,
+      "bestMs": 295,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "物語 の 始ま り",
+          "confidence": 94,
+          "ms": 295,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 6,
+          "hypLen": 6,
+          "reference": "物語の始まり",
+          "hypothesis": "物語の始まり"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "物\n語\nの\n始\nま\nり",
+          "confidence": 60,
+          "ms": 259,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 6,
+          "hypLen": 6,
+          "reference": "物語の始まり",
+          "hypothesis": "物語の始まり"
+        }
+      ]
+    },
+    {
+      "id": "kanji-dense-03",
+      "file": "jp-kd-03.png",
+      "orientation": "horizontal",
+      "reference": "異世界転生",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "異世界転生",
+      "bestCer": 0,
+      "bestMs": 270,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "異 世界 転生",
+          "confidence": 93,
+          "ms": 270,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "異世界転生",
+          "hypothesis": "異世界転生"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "異 世界 転生",
+          "confidence": 93,
+          "ms": 268,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 5,
+          "hypLen": 5,
+          "reference": "異世界転生",
+          "hypothesis": "異世界転生"
+        }
+      ]
+    },
+    {
+      "id": "kanji-dense-04",
+      "file": "jp-kd-04.png",
+      "orientation": "vertical",
+      "reference": "黒猫探偵事件簿",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "黒猫探偵事件筐",
+      "bestCer": 0.14285714285714285,
+      "bestMs": 287,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "黒 猫 探 偵 事件 筐",
+          "confidence": 40,
+          "ms": 287,
+          "cer": 0.14285714285714285,
+          "distance": 1,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "黒猫探偵事件簿",
+          "hypothesis": "黒猫探偵事件筐"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "独\n控\n偵\n事\n件\n湯",
+          "confidence": 40,
+          "ms": 277,
+          "cer": 0.5714285714285714,
+          "distance": 4,
+          "refLen": 7,
+          "hypLen": 6,
+          "reference": "黒猫探偵事件簿",
+          "hypothesis": "独控偵事件湯"
+        }
+      ]
+    },
+    {
+      "id": "kanji-dense-05",
+      "file": "jp-kd-05.png",
+      "orientation": "horizontal",
+      "reference": "最後の魔法使い",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "最後の魔法使い",
+      "bestCer": 0,
+      "bestMs": 267,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "最後 の 魔法 使い",
+          "confidence": 96,
+          "ms": 267,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "最後の魔法使い",
+          "hypothesis": "最後の魔法使い"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "最後 の 魔法 使い",
+          "confidence": 96,
+          "ms": 273,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "最後の魔法使い",
+          "hypothesis": "最後の魔法使い"
+        }
+      ]
+    },
+    {
+      "id": "kanji-dense-06",
+      "file": "jp-kd-06.png",
+      "orientation": "vertical",
+      "reference": "未来都市英雄伝",
+      "bestLabel": "jpn_vert/PSM5",
+      "bestHypothesis": "未来都市英雄伝",
+      "bestCer": 0,
+      "bestMs": 288,
+      "runs": [
+        {
+          "label": "jpn_vert/PSM5",
+          "lang": "jpn_vert",
+          "psm": "5",
+          "text": "未来 都市 英雄 伝",
+          "confidence": 76,
+          "ms": 288,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "未来都市英雄伝",
+          "hypothesis": "未来都市英雄伝"
+        },
+        {
+          "label": "jpn/PSM6 (baseline)",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "未\n来\n都\n市\n矢\n雄\n伝",
+          "confidence": 64,
+          "ms": 278,
+          "cer": 0.14285714285714285,
+          "distance": 1,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "未来都市英雄伝",
+          "hypothesis": "未来都市矢雄伝"
+        }
+      ]
+    },
+    {
+      "id": "low-quality-01",
+      "file": "jp-lq-01.png",
+      "orientation": "horizontal",
+      "reference": "少し暗い部屋です",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "少し暗い部屋です",
+      "bestCer": 0,
+      "bestMs": 286,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "少し 暗い 部 屋 で す",
+          "confidence": 93,
+          "ms": 286,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "少し暗い部屋です",
+          "hypothesis": "少し暗い部屋です"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "少し 暗い 部 屋 で す",
+          "confidence": 93,
+          "ms": 290,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "少し暗い部屋です",
+          "hypothesis": "少し暗い部屋です"
+        }
+      ]
+    },
+    {
+      "id": "low-quality-02",
+      "file": "jp-lq-02.png",
+      "orientation": "horizontal",
+      "reference": "彼女は急いで逃げた",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "彼女は急いで逃げた",
+      "bestCer": 0,
+      "bestMs": 282,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "彼女 は 急い で 逃げ た",
+          "confidence": 89,
+          "ms": 282,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 9,
+          "hypLen": 9,
+          "reference": "彼女は急いで逃げた",
+          "hypothesis": "彼女は急いで逃げた"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "彼女 は 急い で 逃げ た",
+          "confidence": 89,
+          "ms": 291,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 9,
+          "hypLen": 9,
+          "reference": "彼女は急いで逃げた",
+          "hypothesis": "彼女は急いで逃げた"
+        }
+      ]
+    },
+    {
+      "id": "low-quality-03",
+      "file": "jp-lq-03.png",
+      "orientation": "horizontal",
+      "reference": "待ってください",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "待つてください",
+      "bestCer": 0.14285714285714285,
+      "bestMs": 279,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "待つ てく だ さい",
+          "confidence": 78,
+          "ms": 279,
+          "cer": 0.14285714285714285,
+          "distance": 1,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "待ってください",
+          "hypothesis": "待つてください"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "待つ てく だ さい",
+          "confidence": 78,
+          "ms": 290,
+          "cer": 0.14285714285714285,
+          "distance": 1,
+          "refLen": 7,
+          "hypLen": 7,
+          "reference": "待ってください",
+          "hypothesis": "待つてください"
+        }
+      ]
+    },
+    {
+      "id": "low-quality-04",
+      "file": "jp-lq-04.png",
+      "orientation": "horizontal",
+      "reference": "約束を忘れないで",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "約束を忘れないで",
+      "bestCer": 0,
+      "bestMs": 279,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "約束 を 忘れ な いで",
+          "confidence": 95,
+          "ms": 279,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "約束を忘れないで",
+          "hypothesis": "約束を忘れないで"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "約束 を 忘れ な いで",
+          "confidence": 95,
+          "ms": 291,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "約束を忘れないで",
+          "hypothesis": "約束を忘れないで"
+        }
+      ]
+    },
+    {
+      "id": "low-quality-05",
+      "file": "jp-lq-05.png",
+      "orientation": "horizontal",
+      "reference": "音が聞こえますか",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "斉が聞こえますか",
+      "bestCer": 0.125,
+      "bestMs": 290,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "斉 が 聞こ えま すか",
+          "confidence": 83,
+          "ms": 290,
+          "cer": 0.125,
+          "distance": 1,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "音が聞こえますか",
+          "hypothesis": "斉が聞こえますか"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "斉 が 聞こ えま すか",
+          "confidence": 83,
+          "ms": 291,
+          "cer": 0.125,
+          "distance": 1,
+          "refLen": 8,
+          "hypLen": 8,
+          "reference": "音が聞こえますか",
+          "hypothesis": "斉が聞こえますか"
+        }
+      ]
+    },
+    {
+      "id": "low-quality-06",
+      "file": "jp-lq-06.png",
+      "orientation": "horizontal",
+      "reference": "次の角を右へ曲がる",
+      "bestLabel": "jpn/PSM6",
+      "bestHypothesis": "次の角を右へ曲がる",
+      "bestCer": 0,
+      "bestMs": 283,
+      "runs": [
+        {
+          "label": "jpn/PSM6",
+          "lang": "jpn",
+          "psm": "6",
+          "text": "次 の 角 を 右 へ 曲がる",
+          "confidence": 93,
+          "ms": 283,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 9,
+          "hypLen": 9,
+          "reference": "次の角を右へ曲がる",
+          "hypothesis": "次の角を右へ曲がる"
+        },
+        {
+          "label": "jpn/PSM3",
+          "lang": "jpn",
+          "psm": "3",
+          "text": "次 の 角 を 右 へ 曲がる",
+          "confidence": 93,
+          "ms": 343,
+          "cer": 0,
+          "distance": 0,
+          "refLen": 9,
+          "hypLen": 9,
+          "reference": "次の角を右へ曲がる",
+          "hypothesis": "次の角を右へ曲がる"
+        }
+      ]
+    }
+  ]
+}

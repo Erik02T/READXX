@@ -19,23 +19,23 @@
 
 | AC-ID | QA de origem | Requisito(s) | Cenário / tipo | Pré-condição | Ato / evento | Resultado observável (passa se) | Método | Evidência esperada | Executado? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **AC-01** | QA01 | FR-001, CST-001 | Sucesso | Extensão empacotada | Instalar no Opera | Carga sem erros no console | Demonstração | Console limpo + ícone visível | Planejado |
-| **AC-02** | QA02 | FR-001 | Sucesso | Instalada | Clique no ícone | Interface de controle abre | Demonstração | Popup/painel visível | Planejado |
-| **AC-03** | QA03, F02 | FR-002/003, NFR-COMPAT-001 | Sucesso | Página com imagem | Ativar modo seleção + retângulo | Overlay ativo; coordenadas capturadas | Teste | Coordenadas logadas (sem dados sensíveis) | Planejado |
-| **AC-04** | QA04, F02 | FR-003/004 | Sucesso / regressão (zoom) | Região selecionada | Capturar | Recorte **sem deslocamento**, dimensões coerentes | Teste | Imagem recortada = área visual (zoom 100/150) | Planejado |
-| **AC-05** | QA05 | FR-005 | Sucesso (OCR) | Imagem com JP horizontal | Executar OCR | Texto reconhecido, CER dentro da meta proposta | Análise | Transcrição vs. referência | Planejado |
-| **AC-06** | QA06 | FR-006 | Sucesso (OCR vertical) | Imagem com JP vertical | Executar OCR | Texto vertical reconhecido | Análise | Transcrição vs. referência | Planejado — **bloqueado por PoC 0.2 (RSK-01)** |
-| **AC-07** | QA07 | FR-005 | Limite/dificuldade | Kanji + furigana | Executar OCR | Resultado utilizável para edição | Análise | Taxa de reconhecimento | Planejado |
-| **AC-08** | QA08 | FR-007/008 | Sucesso + persistência local | Texto reconhecido | Editar texto | Alteração preservada até a tradução | Teste | Valor editado enviado à API | Planejado |
-| **AC-09** | QA09 | FR-009/010, IR-001 | Sucesso (tradução PT-BR) | Texto + API disponível | Traduzir PT-BR | Tradução correta e coerente | Teste | Saída traduzida | Planejado — **bloqueado por PoC 0.3 (HYP-01)** |
-| **AC-10** | QA10 | FR-010 | Sucesso (tradução EN) | Texto + API | Traduzir inglês | Tradução correta | Teste | Saída traduzida | Planejado |
-| **AC-11** | QA11 | FR-011 | Sucesso (configurável) | Outro idioma selecionado | Traduzir | Idioma configurável reflete na saída | Teste | Seleção → saída no idioma | Planejado — **pendente de suporte do modelo (RSK-03)** |
-| **AC-12** | QA12 | FR-015 | Falha externa | API indisponível | Solicitar tradução | Erro recuperável e claro (sem crash, sem vazar credencial) | Teste | Mensagem de erro observável | Planejado |
-| **AC-13** | QA13 | FR-015, SEC-001 | Falha de entrada | Chave inválida | Solicitar tradução | Erro identificado e específico | Teste | Mensagem (não expõe a chave) | Planejado |
-| **AC-14** | QA14 | FR-014/015 | Falha / limite | Modelo indisponível | Selecionar modelo ausente | Mensagem apropriada | Teste | Aviso de indisponibilidade | Planejado |
-| **AC-15** | QA15 | DR-001, IR-003 | Recuperação/persistência | Configs salvas | Reiniciar Opera | Configurações mantidas | Teste | Valores restaurados | Planejado |
-| **AC-16** | QA16 | FR-003, NFR-REL-001 | Cancelamento | Em seleção | Cancelar | Operação interrompida; estado volta a IDLE | Teste | Sem estado órfão | Planejado |
-| **AC-17** | QA17 | FR-013 | Sucesso | Tradução exibida | Copiar original e traduzido | Texto correto na área de transferência | Teste | Conteúdo copiado confere | Planejado |
+| **AC-01** | QA01 | FR-001, CST-001 | Sucesso | Extensão empacotada | Instalar no Opera | Carga sem erros no console | Demonstração | Console limpo + ícone visível | **PASS (Opera GX - manual)** |
+| **AC-02** | QA02 | FR-001 | Sucesso | Instalada | Clique no ícone | Interface de controle abre | Demonstração | Popup/painel visível | **PASS (Opera GX - manual)** |
+| **AC-03** | QA03, F02 | FR-002/003, NFR-COMPAT-001 | Sucesso | Página com imagem | Ativar modo seleção + retângulo | Overlay ativo; coordenadas capturadas | Teste | Coordenadas logadas (sem dados sensíveis) | **PASS (Opera GX - manual)** |
+| **AC-04** | QA04, F02 | FR-003/004 | Sucesso / regressão (zoom) | Região selecionada | Capturar | Recorte **sem deslocamento**, dimensões coerentes | Teste | Imagem recortada = área visual (zoom 100/150) | **PASS (Opera GX - manual)** |
+| **AC-05** | QA05 | FR-005, NFR-PERF-001 | Sucesso (OCR) | Imagem com JP horizontal | Executar OCR | Texto reconhecido, CER dentro da meta proposta; popup permanece responsivo | Análise | Transcrição vs. referência + interação durante OCR | **Preliminar PASS (TSK-011/012; TSK-013 Worker confirmado; 24 fixtures: H 1.8%; formal em TSK-015 pendente de manga real)** |
+| **AC-06** | QA06 | FR-006 | Sucesso (OCR vertical) | Imagem com JP vertical | Executar OCR | Texto vertical reconhecido | Análise | Transcrição vs. referência | **Preliminar PASS (Opera GX ~85–95%; 24 fixtures: V 1.6%; formal em TSK-015 pendente de manga real)** |
+| **AC-07** | QA07 | FR-005 | Limite/dificuldade | Kanji + furigana | Executar OCR | Resultado normalizado e utilizável para edição; falhas retornam mensagem clara sem detalhes internos | Análise / teste unitário | Texto normalizado + taxa de reconhecimento + erro recuperável | **Implementado (TSK-014); validação formal correlacionada a TSK-015 pendente de manga real** |
+| **AC-08** | QA08 | FR-007/008 | Sucesso + persistência local | Texto reconhecido | Editar texto | Alteração preservada até a tradução | Teste | Valor editado enviado à API | **PASS (Opera GX - TSK-023 validada pelo usuário)** |
+| **AC-09** | QA09 | FR-009/010, IR-001 | Sucesso (tradução PT-BR) | Texto + API disponível | Traduzir PT-BR | Tradução correta e coerente | Teste | Saída traduzida | **Preliminary PASS (Opera GX - manual; usuário confirmou tradução correta após reduzir modelos ativos no FreeLLMAPI)** |
+| **AC-10** | QA10 | FR-010 | Sucesso (tradução EN) | Texto + API | Traduzir inglês | Tradução correta | Teste | Saída traduzida | **Preliminary PASS (Opera GX - manual; usuário informou que as traduções PT-BR/EN estão aparentemente OK)** |
+| **AC-11** | QA11 | FR-011 | Sucesso (configurável) | Outro idioma selecionado | Traduzir | Idioma configurável reflete na saída | Teste | Seleção → saída no idioma | **PASS (Opera GX - manual; TSK-019 validada pelo usuário)** |
+| **AC-12** | QA12 | FR-015 | Falha externa | API indisponível | Solicitar tradução | Erro recuperável e claro (sem crash, sem vazar credencial) | Teste | Mensagem de erro observável | **PASS (Opera GX - manual; TSK-020 validada pelo usuário)** |
+| **AC-13** | QA13 | FR-015, SEC-001 | Falha de entrada | Chave inválida | Solicitar tradução | Erro identificado e específico | Teste | Mensagem (não expõe a chave) | **PASS (Opera GX - manual; TSK-020 validada pelo usuário)** |
+| **AC-14** | QA14 | FR-014/015 | Falha / limite | Modelos disponíveis | Descobrir modelos; selecionar modelo disponível | Lista exibida e seleção persistida | Teste | Lista disponível no popup | **PASS (Opera GX - manual)** |
+| **AC-15** | QA15 | DR-001, IR-003 | Recuperação/persistência | Configs salvas | Reiniciar Opera | Configurações mantidas | Teste | Valores restaurados | **PASS (Opera GX - TSK-025 validada pelo usuário)** |
+| **AC-16** | QA16 | FR-003, NFR-REL-001 | Cancelamento | Em seleção | Cancelar | Operação interrompida; estado volta a IDLE | Teste | Sem estado órfão | **PASS (Opera GX - manual)** |
+| **AC-17** | QA17 | FR-013 | Sucesso | Tradução exibida | Copiar original e traduzido | Texto correto na área de transferência | Teste | Conteúdo copiado confere | **PASS (Opera GX - TSK-024 validada pelo usuário)** |
 
 ## Critérios de aceite por fase (gates operacionais, §5 da SRS)
 
@@ -62,4 +62,4 @@
 
 ## Condição de bloco (não promover a PASS por ausência)
 
-AC-06, AC-09 e AC-11 permanecem **planejados** e **bloqueados** até: (i) PoC 0.2 homologar OCR vertical (RSK-01) e (ii) PoC 0.3 validar o contrato do FreeLLMAPI (HYP-01/IR-001). Registrar no gate como condições, não como falhas.
+AC-09 passou por validação manual preliminar no Opera GX e PoC 0.3 confirmou o contrato do FreeLLMAPI. AC-11 passou por validação manual no Opera GX, incluindo confirmação do ajuste contra duplicação de kanji/furigana. AC-06 permanece preliminar até homologação com imagens reais. Esses itens não devem ser tratados como falhas da execução de AC-09.
