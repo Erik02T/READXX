@@ -53,6 +53,7 @@ export default function PopupApp() {
   const [capturedSize, setCapturedSize] = useState<{ width: number; height: number } | null>(null);
   const [orientationChoice, setOrientationChoice] = useState<OrientationChoice>('vertical');
   const [preprocessMode, setPreprocessMode] = useState<OcrPreprocessMode>('contrast');
+  const [pagePanelEnabled, setPagePanelEnabled] = useState(true);
   const [ocrRunning, setOcrRunning] = useState(false);
   const [ocrProgress, setOcrProgress] = useState<string | null>(null);
   const [ocrResult, setOcrResult] = useState<OcrResult | null>(null);
@@ -104,6 +105,7 @@ export default function PopupApp() {
         setHasSavedApiKey(Boolean(settings.translation.apiKey));
         setOrientationChoice(settings.ocr.orientation);
         setPreprocessMode(settings.ocr.preprocessMode);
+        setPagePanelEnabled(settings.display.pagePanelEnabled);
       })
       .catch(() => {
         setSettingsMessage('Could not load saved settings.');
@@ -446,6 +448,28 @@ export default function PopupApp() {
     }
   };
 
+  const updatePagePanelEnabled = async (enabled: boolean) => {
+    setSettingsSaving(true);
+    setSettingsMessage(null);
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: 'SET_PAGE_PANEL_ENABLED',
+        enabled,
+      });
+      if (!response || response.ok !== true) {
+        throw new Error('Could not update page panel setting.');
+      }
+      setPagePanelEnabled(enabled);
+      setSettingsMessage(
+        enabled ? 'Page panel enabled on open pages.' : 'Page panel disabled on open pages.'
+      );
+    } catch {
+      setSettingsMessage('Could not save the page panel preference.');
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
+
   const removeSavedApiKey = async () => {
     setSettingsSaving(true);
     setSettingsMessage(null);
@@ -769,6 +793,22 @@ export default function PopupApp() {
               <span className={`status-pill${hasSavedApiKey ? ' ready' : ''}`}>{hasSavedApiKey ? 'Chave salva' : 'Sem chave'}</span>
             </header>
             <div className="settings-content">
+              <section className="setting-block">
+                <div className="setting-heading"><strong>Painel na página</strong><span>Mostrar ou ocultar em todas as páginas</span></div>
+                <label className="preference-toggle">
+                  <span>
+                    <strong>Painel flutuante</strong>
+                    <small>Exibir a barra e o painel de tradução nas páginas abertas</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    aria-label="Painel flutuante nas páginas"
+                    checked={pagePanelEnabled}
+                    onChange={(event) => void updatePagePanelEnabled(event.target.checked)}
+                    disabled={settingsSaving}
+                  />
+                </label>
+              </section>
               <section className="setting-block">
                 <div className="setting-heading"><strong>Conexão da API</strong><span>Endpoint OpenAI-compatible</span></div>
                 <label className="field-label">Local API endpoint<input aria-label="Local API endpoint" type="url" value={translationConfig.endpoint} onChange={(event) => setTranslationConfig({ ...translationConfig, endpoint: event.target.value })} /></label>

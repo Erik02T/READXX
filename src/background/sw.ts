@@ -96,6 +96,68 @@ chrome.runtime.onConnect.addListener((port) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const isContentScript =
     sender.id === chrome.runtime.id && Number.isInteger(sender.tab?.id);
+  const isExtensionPage =
+    sender.id === chrome.runtime.id &&
+    sender.url?.startsWith(chrome.runtime.getURL(""));
+
+  if (message?.type === "GET_PAGE_PANEL_ENABLED") {
+    if (!isContentScript) {
+      sendResponse({ ok: false, error: "unauthorized" });
+      return false;
+    }
+    getPrivilegedSettings()
+      .then(({ display }) =>
+        sendResponse({ ok: true, enabled: display.pagePanelEnabled })
+      )
+      .catch(() =>
+        sendResponse({ ok: false, error: "Could not load page panel setting." })
+      );
+    return true;
+  }
+
+  if (message?.type === "SET_PAGE_PANEL_ENABLED") {
+    if (!isExtensionPage || typeof message.enabled !== "boolean") {
+      sendResponse({ ok: false, error: "unauthorized-or-invalid-setting" });
+      return false;
+    }
+    getPrivilegedSettings()
+      .then((current) =>
+        saveSettings({
+          display: {
+            ...current.display,
+            pagePanelEnabled: message.enabled,
+          },
+        })
+      )
+      .then(() => {
+        sendResponse({ ok: true });
+        void chrome.tabs
+          .query({})
+          .then((tabs) =>
+            Promise.all(
+              tabs.flatMap((tab) =>
+                tab.id === undefined
+                  ? []
+                  : [
+                      chrome.tabs
+                        .sendMessage(tab.id, {
+                          type: "PAGE_PANEL_ENABLED_CHANGED",
+                          enabled: message.enabled,
+                        })
+                        .catch(() => undefined),
+                    ]
+              )
+            )
+          )
+          .catch(() => {
+            // The saved preference is applied when a page next loads.
+          });
+      })
+      .catch(() =>
+        sendResponse({ ok: false, error: "Could not save page panel setting." })
+      );
+    return true;
+  }
 
   if (message?.type === "GET_CAPTURED_REGION") {
     if (!isContentScript) {

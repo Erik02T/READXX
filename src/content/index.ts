@@ -38,6 +38,8 @@ let activeTranslatedText = "";
 let activeFuriganaText = "";
 let activeCapturedImage: string | null = null;
 let activeCaptureDimensions: { width: number; height: number } | null = null;
+let pagePanelEnabled = true;
+let pagePanelPreferenceUpdated = false;
 const resultsOverlay = new ResultsOverlay((text) => {
   activeTranslationOriginal = text;
   activeTranslatedText = "";
@@ -72,6 +74,7 @@ function showTranslationState(
   status: "loading" | "streaming" | "complete" | "error",
   error?: string
 ): void {
+  if (!pagePanelEnabled) return;
   resultsOverlay.show({
     originalText: activeTranslationOriginal,
     furiganaText: activeFuriganaText,
@@ -80,6 +83,18 @@ function showTranslationState(
     status,
     ...(error ? { error } : {}),
   });
+}
+
+function setPagePanelEnabled(enabled: boolean): void {
+  pagePanelEnabled = enabled;
+  if (!enabled) {
+    resultsOverlay.destroy();
+    return;
+  }
+  if (activeCapturedImage) {
+    resultsOverlay.attachCaptureImage(activeCapturedImage);
+    resultsOverlay.hide();
+  }
 }
 
 function forwardTranslationEvent(event: TranslationStreamEvent): void {
@@ -346,7 +361,7 @@ const overlay = new SelectionOverlay({
           activeTranslationOriginal = "";
           activeTranslatedText = "";
           activeFuriganaText = "";
-          resultsOverlay.showCapture(activeCapturedImage);
+          if (pagePanelEnabled) resultsOverlay.showCapture(activeCapturedImage);
         } catch {
           resultsOverlay.setActionError("Could not load the captured image.");
         }
@@ -427,6 +442,17 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return false;
   }
 
+  if (message?.type === "PAGE_PANEL_ENABLED_CHANGED") {
+    if (typeof message.enabled === "boolean") {
+      pagePanelPreferenceUpdated = true;
+      setPagePanelEnabled(message.enabled);
+      sendResponse({ ok: true });
+    } else {
+      sendResponse({ ok: false, error: "invalid-setting" });
+    }
+    return false;
+  }
+
   if (message?.type === "START_SELECTION") {
     sendResponse(startPageSelection());
     return false;
@@ -461,6 +487,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       sendResponse({ ok: false, error: "invalid-results-payload" });
       return false;
     }
+    if (!pagePanelEnabled) {
+      sendResponse({ ok: true, hidden: true });
+      return false;
+    }
     resultsOverlay.show(message.payload);
     sendResponse({ ok: true });
     return false;
@@ -486,6 +516,25 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   return false;
 });
+
+const pagePanelSettingReady = chrome.runtime
+  .sendMessage({ type: "GET_PAGE_PANEL_ENABLED" })
+  .then((response: unknown) => {
+    if (
+      response &&
+      typeof response === "object" &&
+      (response as { ok?: unknown }).ok === true &&
+      typeof (response as { enabled?: unknown }).enabled === "boolean" &&
+      !pagePanelPreferenceUpdated
+    ) {
+      setPagePanelEnabled((response as { enabled: boolean }).enabled);
+    }
+  })
+  .catch((error: unknown) => {
+    console.error("[MangaTranslator] could not load page panel setting", {
+      error: error instanceof Error ? error.message : "unknown",
+    });
+  });
 
 void chrome.runtime
   .sendMessage({ type: "GET_TRANSLATION_TARGET" })
@@ -514,6 +563,7 @@ void chrome.runtime
 // nav rail exposes it on demand.
 void (async () => {
   try {
+    await pagePanelSettingReady;
     const storedRegion = await getCapturedRegion();
     const region = storedRegion as
       | { dataUrl?: unknown; width?: unknown; height?: unknown }
@@ -534,11 +584,13 @@ void (async () => {
       region.height > 0
         ? { width: region.width, height: region.height }
         : null;
-    resultsOverlay.attachCaptureImage(
-      activeCapturedImage,
-      "Última região restaurada. Execute o OCR ou selecione uma nova."
-    );
-    resultsOverlay.hide();
+    if (pagePanelEnabled) {
+      resultsOverlay.attachCaptureImage(
+        activeCapturedImage,
+        "Última região restaurada. Execute o OCR ou selecione uma nova."
+      );
+      resultsOverlay.hide();
+    }
   } catch {
     // Best-effort restore; storage read can fail when the extension context
     // is invalidated (extension reloaded).

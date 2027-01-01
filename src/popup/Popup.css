@@ -305,6 +305,23 @@ button, input, select, textarea {
 .setting-heading strong { font-size: 12px; }
 .setting-heading span { color: #8e909d; font-size: 10px; text-align: right; }
 
+.preference-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.preference-toggle span {
+  display: grid;
+  gap: 4px;
+}
+
+.preference-toggle strong { font-size: 12px; }
+.preference-toggle small { color: #8e909d; font-size: 10px; line-height: 1.4; }
+.preference-toggle input { width: 18px; height: 18px; accent-color: #8b5cf6; }
+
 .segmented-control {
   display: grid;
   grid-auto-flow: column;

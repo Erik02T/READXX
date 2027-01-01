@@ -166,7 +166,10 @@ export type ExtMessage =
   | { type: "GET_CAPTURED_REGION" }
   | { type: "SET_FLOW_STATE"; record: import("./types").FlowStatusRecord }
   | { type: "SETTINGS_GET" }
-  | { type: "SETTINGS_SET"; settings: Partial<UserSettings> };
+  | { type: "SETTINGS_SET"; settings: Partial<UserSettings> }
+  | { type: "GET_PAGE_PANEL_ENABLED" }
+  | { type: "SET_PAGE_PANEL_ENABLED"; enabled: boolean }
+  | { type: "PAGE_PANEL_ENABLED_CHANGED"; enabled: boolean };
 
 export async function sendMessage<M extends ExtMessage>(
   message: M

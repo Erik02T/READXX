@@ -1,5 +1,5 @@
 import type { UserSettings } from "./types";
-import { isTranslationTargetLang } from "./translationLanguages";
+import { isTranslationTargetLang } from "./translationLanguages.ts";
 
 const DEFAULT_SETTINGS: UserSettings = {
   translation: {
@@ -12,15 +12,19 @@ const DEFAULT_SETTINGS: UserSettings = {
     orientation: "vertical",
     preprocessMode: "contrast",
   },
+  display: {
+    pagePanelEnabled: true,
+  },
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
-function normalizeSettings(value: unknown): UserSettings {
+export function normalizeSettings(value: unknown): UserSettings {
   const stored = isRecord(value) ? value : {};
   const translation = isRecord(stored.translation) ? stored.translation : {};
   const ocr = isRecord(stored.ocr) ? stored.ocr : {};
+  const display = isRecord(stored.display) ? stored.display : {};
   const legacyOrientation = stored.ocrPreferVertical === false
     ? "horizontal"
     : DEFAULT_SETTINGS.ocr.orientation;
@@ -35,9 +39,11 @@ function normalizeSettings(value: unknown): UserSettings {
       ),
       apiKey: stringOrDefault(translation.apiKey, DEFAULT_SETTINGS.translation.apiKey),
       model: stringOrDefault(translation.model, DEFAULT_SETTINGS.translation.model),
-      targetLang: isTranslationTargetLang(translation.targetLang)
-        ? translation.targetLang
-        : DEFAULT_SETTINGS.translation.targetLang,
+      targetLang:
+        typeof translation.targetLang === "string" &&
+        isTranslationTargetLang(translation.targetLang)
+          ? translation.targetLang
+          : DEFAULT_SETTINGS.translation.targetLang,
     },
     ocr: {
       orientation:
@@ -52,6 +58,12 @@ function normalizeSettings(value: unknown): UserSettings {
         ocr.preprocessMode === "none"
           ? ocr.preprocessMode
           : DEFAULT_SETTINGS.ocr.preprocessMode,
+    },
+    display: {
+      pagePanelEnabled:
+        typeof display.pagePanelEnabled === "boolean"
+          ? display.pagePanelEnabled
+          : DEFAULT_SETTINGS.display.pagePanelEnabled,
     },
   };
 }
@@ -83,6 +95,10 @@ export async function saveSettings(
     ocr: {
       ...current.ocr,
       ...settings.ocr,
+    },
+    display: {
+      ...current.display,
+      ...settings.display,
     },
   };
 

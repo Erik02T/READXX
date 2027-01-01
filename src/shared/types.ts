@@ -53,6 +53,9 @@ export interface UserSettings {
     orientation: "vertical" | "horizontal" | "auto";
     preprocessMode: "contrast" | "binarize" | "none";
   };
+  display: {
+    pagePanelEnabled: boolean;
+  };
 }
 
 export enum AppState {
